@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VisionPlus Learning Tool</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27><text y=%27.9em%27 font-size=%2790%27>🏦</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F7F6F3;--bg2:#EFEFEA;--bg3:#E8E6E0;
+  --text:#1A1917;--text2:#6B6A65;--text3:#A8A79F;
+  --border:#D6D4CC;--border2:#E4E2DB;
+  --red:#C0392B;--green:#2D7A4F;--blue:#1557B0;--amber:#9A6A00;
+  --radius:8px;--radius-lg:12px;
+  --sidebar-w:280px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;}
+.app{max-width:1060px;margin:0 auto;padding:2rem 1.5rem;}
+.header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:1.2rem;padding-bottom:1rem;border-bottom:1px solid var(--border);}
+.header h1{font-family:'DM Mono',monospace;font-size:18px;font-weight:500;letter-spacing:-0.02em;}
+.header h1 span{color:var(--text3);}
+.hdr-progress{font-size:12px;color:var(--text2);font-family:'DM Mono',monospace;}
+
+/* Tabs */
+.tabs{display:flex;margin-bottom:1.6rem;border-bottom:1px solid var(--border);overflow-x:auto;}
+.tab{padding:8px 18px;font-size:13px;border:none;background:transparent;color:var(--text2);cursor:pointer;font-family:'DM Sans',sans-serif;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all 0.15s;white-space:nowrap;}
+.tab:hover{color:var(--text);}
+.tab.active{color:var(--text);border-bottom-color:var(--text);font-weight:500;}
+.tab-content{display:none;}.tab-content.active{display:block;}
+
+/* Learn layout */
+.learn-wrap{display:grid;grid-template-columns:var(--sidebar-w) 1fr;gap:1.8rem;align-items:start;}
+.chap-list{border:1px solid var(--border2);border-radius:var(--radius-lg);background:var(--bg);overflow:hidden;position:sticky;top:1rem;}
+.chap-item{display:flex;gap:10px;align-items:baseline;padding:11px 14px;cursor:pointer;border-bottom:1px solid var(--border2);border-left:3px solid transparent;transition:background 0.13s;}
+.chap-item:last-child{border-bottom:none;}
+.chap-item:hover{background:var(--bg2);}
+.chap-item.active{background:var(--bg2);border-left-color:var(--text);}
+.chap-num{font-family:'DM Mono',monospace;font-size:11px;color:var(--text3);flex-shrink:0;width:16px;}
+.chap-item.done .chap-num{color:var(--green);}
+.chap-title{font-size:13px;line-height:1.35;}
+.chap-check{margin-left:auto;font-size:12px;color:var(--green);flex-shrink:0;}
+.lesson{min-width:0;}
+.lesson-hdr{margin-bottom:1.2rem;}
+.lesson-kicker{font-size:11px;text-transform:uppercase;letter-spacing:0.1em;color:var(--text3);font-family:'DM Mono',monospace;margin-bottom:6px;}
+.lesson-hdr h2{font-size:24px;font-weight:600;letter-spacing:-0.02em;margin-bottom:6px;}
+.lesson-blurb{font-size:14px;color:var(--text2);line-height:1.55;}
+.lesson-body{font-size:14.5px;line-height:1.7;color:var(--text);}
+.lesson-body h3{font-size:16px;font-weight:600;margin:1.6em 0 0.5em;}
+.lesson-body p{margin:0.75em 0;}
+.lesson-body ul,.lesson-body ol{margin:0.75em 0 0.75em 1.4em;}
+.lesson-body li{margin:0.35em 0;}
+.lesson-body strong{font-weight:600;}
+.lesson-body code,.term{font-family:'DM Mono',monospace;font-size:0.92em;background:var(--bg3);padding:1px 5px;border-radius:4px;}
+.callout{border:1px solid var(--border);border-left:3px solid var(--blue);border-radius:var(--radius);background:var(--bg2);padding:12px 16px;margin:1.2em 0;font-size:13.5px;line-height:1.6;}
+.callout.warn{border-left-color:var(--amber);}
+.diagram{margin:1.4em 0;padding:1.2rem;border:1px solid var(--border2);border-radius:var(--radius-lg);background:#FDFDFB;overflow-x:auto;}
+.diagram svg{display:block;margin:0 auto;max-width:100%;height:auto;}
+.diagram-cap{text-align:center;font-size:12px;color:var(--text3);margin-top:10px;}
+.lesson-foot{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:2.2rem;padding-top:1.2rem;border-top:1px solid var(--border2);flex-wrap:wrap;}
+.btn{padding:8px 18px;font-size:13px;font-weight:500;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg);color:var(--text);cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.15s;}
+.btn:hover{background:var(--bg2);}
+.btn.primary{background:var(--text);color:var(--bg);border-color:var(--text);}
+.btn.primary:hover{opacity:0.85;}
+.btn.done-btn{color:var(--green);border-color:var(--green);}
+.btn:disabled{opacity:0.45;cursor:default;}
+
+/* Quiz */
+.quiz-setup{max-width:560px;}
+.quiz-setup label{font-size:12px;color:var(--text2);display:block;margin-bottom:6px;}
+select{width:100%;padding:9px 12px;font-size:13px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;outline:none;margin-bottom:14px;}
+.quiz-card{max-width:640px;border:1px solid var(--border2);border-radius:var(--radius-lg);background:#FDFDFB;padding:1.6rem;margin-top:1rem;}
+.quiz-meta{font-size:11px;font-family:'DM Mono',monospace;color:var(--text3);margin-bottom:12px;display:flex;justify-content:space-between;}
+.quiz-q{font-size:16px;font-weight:500;line-height:1.5;margin-bottom:1.1rem;}
+.quiz-opt{display:block;width:100%;text-align:left;padding:11px 14px;margin-bottom:8px;font-size:14px;line-height:1.45;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg);cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.13s;}
+.quiz-opt:hover:not(:disabled){background:var(--bg2);border-color:var(--text3);}
+.quiz-opt.correct{border-color:var(--green);background:#EAF4EE;color:var(--green);font-weight:500;}
+.quiz-opt.wrong{border-color:var(--red);background:#FDF0EE;color:var(--red);}
+.quiz-opt:disabled{cursor:default;}
+.quiz-why{font-size:13px;line-height:1.6;color:var(--text2);border-left:3px solid var(--border);padding:8px 14px;margin:12px 0;background:var(--bg2);border-radius:0 var(--radius) var(--radius) 0;display:none;}
+.quiz-why.show{display:block;}
+.quiz-result{text-align:center;padding:2rem 1rem;}
+.quiz-score{font-family:'DM Mono',monospace;font-size:40px;font-weight:500;margin-bottom:6px;}
+.quiz-score.good{color:var(--green);}.quiz-score.ok{color:var(--amber);}.quiz-score.bad{color:var(--red);}
+.quiz-verdict{font-size:14px;color:var(--text2);margin-bottom:1.4rem;}
+
+/* Flashcards */
+.fc-wrap{max-width:560px;margin:0 auto;text-align:center;}
+.fc-meta{font-size:12px;font-family:'DM Mono',monospace;color:var(--text3);margin-bottom:14px;display:flex;justify-content:space-between;}
+.fc-card{border:1px solid var(--border);border-radius:var(--radius-lg);background:#FDFDFB;min-height:230px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,0.04);transition:box-shadow 0.15s;}
+.fc-card:hover{box-shadow:0 3px 10px rgba(0,0,0,0.07);}
+.fc-side-label{font-size:10px;text-transform:uppercase;letter-spacing:0.12em;color:var(--text3);font-family:'DM Mono',monospace;margin-bottom:14px;}
+.fc-front-text{font-family:'DM Mono',monospace;font-size:26px;font-weight:500;letter-spacing:-0.01em;}
+.fc-back-text{font-size:15px;line-height:1.65;color:var(--text);max-width:430px;}
+.fc-hint{font-size:11px;color:var(--text3);margin-top:16px;}
+.fc-actions{display:flex;gap:10px;justify-content:center;margin-top:1.2rem;}
+.fc-done{padding:2.5rem 1rem;}
+.fc-done h3{font-size:18px;margin-bottom:8px;}
+.fc-done p{font-size:13px;color:var(--text2);margin-bottom:1.2rem;}
+
+/* Glossary */
+.gl-search{width:100%;max-width:420px;padding:10px 14px;font-size:14px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;outline:none;margin-bottom:1.4rem;}
+.gl-search:focus{border-color:var(--text3);}
+.gl-letter{font-family:'DM Mono',monospace;font-size:12px;color:var(--text3);margin:1.4rem 0 0.5rem;padding-bottom:4px;border-bottom:1px solid var(--border2);}
+.gl-item{display:grid;grid-template-columns:190px 1fr;gap:14px;padding:10px 0;border-bottom:1px solid var(--border2);font-size:13.5px;line-height:1.55;}
+.gl-term{font-family:'DM Mono',monospace;font-weight:500;font-size:13px;}
+.gl-def{color:var(--text2);}
+.gl-none{color:var(--text3);font-size:13px;padding:1.5rem 0;}
+
+.footer-note{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--border2);font-size:11.5px;color:var(--text3);line-height:1.6;}
+
+@media(max-width:760px){
+  .learn-wrap{grid-template-columns:1fr;}
+  .chap-list{position:static;}
+  .gl-item{grid-template-columns:1fr;gap:2px;}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <h1>VisionPlus <span>/ learning tool</span></h1>
+    <div class="hdr-progress" id="hdrProgress"></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="learn">Learn</button>
+    <button class="tab" data-tab="quiz">Quiz</button>
+    <button class="tab" data-tab="cards">Flashcards</button>
+    <button class="tab" data-tab="glossary">Glossary</button>
+  </div>
+
+  <div class="tab-content active" id="tab-learn">
+    <div class="learn-wrap">
+      <div class="chap-list" id="chapList"></div>
+      <div class="lesson" id="lessonPane"></div>
+    </div>
+  </div>
+
+  <div class="tab-content" id="tab-quiz">
+    <div class="quiz-setup" id="quizSetup">
+      <label for="quizTopic">Choose a topic to test yourself on</label>
+      <select id="quizTopic"></select>
+      <button class="btn primary" id="quizStart">Start quiz</button>
+    </div>
+    <div id="quizArea"></div>
+  </div>
+
+  <div class="tab-content" id="tab-cards">
+    <div class="fc-wrap" id="fcWrap"></div>
+  </div>
+
+  <div class="tab-content" id="tab-glossary">
+    <input class="gl-search" id="glSearch" type="text" placeholder="Search terms… (e.g. TRAMS, open-to-buy, Logo)">
+    <div id="glList"></div>
+  </div>
+
+  <div class="footer-note">
+    Unofficial study aid written for learning purposes. VisionPLUS is a product of Fiserv (formerly First Data / PaySys International);
+    this tool is not affiliated with, endorsed by, or a substitute for official Fiserv documentation. Implementation details vary by
+    bank and version — always defer to your organisation's own configuration. Progress is stored only in your browser (localStorage).
+  </div>
+</div>
+
+<script>
+/* ── Course content ─────────────────────────────────────────────── */
+const CHAPTERS = [
+{
+id:'ch1', num:1, title:'What is VisionPlus?',
+blurb:'The platform, its history, and why half the world’s card programmes still run on it.',
+body:`
+<p><strong>VisionPLUS</strong> is a card and consumer-lending management platform: the back-office system a bank uses to run a credit card (or loan) programme end to end — opening accounts, authorising transactions, computing interest and fees, producing statements, chasing late payers, and settling with Visa and Mastercard.</p>
+<p>It was originally built by <strong>PaySys International</strong> (whose earlier product was CardPac), acquired by <strong>First Data</strong> in 2001, which in turn merged into <strong>Fiserv</strong> in 2019. Over those decades it became one of the most widely deployed issuing platforms in the world, especially across Asia-Pacific, the Middle East, Europe and Latin America. Large international banks — HSBC being a famous example — have run tens of millions of card accounts on it.</p>
+<h3>Where it sits in a bank</h3>
+<p>Think of a card programme as three layers:</p>
+<ul>
+<li><strong>Channels</strong> — mobile apps, internet banking, call-centre CRMs, branch systems. These are what customers and staff see.</li>
+<li><strong>The card processing core</strong> — <em>this is VisionPlus</em>. It is the system of record for card accounts: balances, limits, transactions, interest, delinquency.</li>
+<li><strong>External networks &amp; the bank ledger</strong> — Visa/Mastercard for interchange, the bank’s general ledger for accounting, credit bureaus, fraud engines.</li>
+</ul>
+<p>Channels almost never touch VisionPlus screens directly any more; they call middleware APIs that read and update VisionPlus underneath. But every balance you see in a banking app for a card ultimately comes from a VisionPlus account record.</p>
+<h3>The technology</h3>
+<p>VisionPlus is classic <strong>IBM mainframe</strong> software: programs written in <span class="term">COBOL</span>, online screens served by <span class="term">CICS</span> (IBM’s transaction monitor), data held in <span class="term">VSAM</span> files (with DB2 in some deployments), and heavy nightly processing run as <span class="term">JCL</span> batch jobs. That sounds ancient — and parts of it are — but the architecture is extraordinarily reliable and handles enormous volume, which is exactly what card processing needs.</p>
+<div class="callout">A useful mental model: VisionPlus lives a <strong>double life</strong>. During the day it is an <em>online</em> system — CICS screens and APIs answer balance enquiries and authorisations in milliseconds. Every night it becomes a <em>batch</em> system — a long chain of jobs posts the day’s transactions, accrues interest, cycles statements and ages delinquency. Understanding which things happen online versus in batch is half of understanding VisionPlus.</div>
+<h3>Why it still matters</h3>
+<ul>
+<li><strong>Installed base:</strong> migrating tens of millions of live card accounts off a core system is a multi-year, high-risk programme, so banks keep VisionPlus running for decades.</li>
+<li><strong>Feature depth:</strong> 30+ years of parameters cover almost every pricing, billing and collections scheme a card business can invent.</li>
+<li><strong>Career relevance:</strong> banks constantly need analysts, testers and developers who understand VisionPlus concepts — the platform outlives every modernisation roadmap written about it.</li>
+</ul>
+<p>The rest of this course walks through the platform the way a transaction experiences it: the module map, the account structures everything hangs off, then each major module in turn, and finally the nightly batch that ties it all together.</p>
+`},
+{
+id:'ch2', num:2, title:'The big picture: module map',
+blurb:'VisionPlus is a family of modules. Meet CMS, FAS, TRAMS, ITS, MBS, CDM and LTS — and watch one purchase flow through them.',
+body:`
+<p>VisionPlus is not one program — it is a <strong>suite of modules</strong>, each owning a slice of the card business. They share files and conventions, and transactions flow between them. The core cast:</p>
+<ul>
+<li><span class="term">CMS</span> — <strong>Cardholder Management System</strong>. The heart: card accounts, balances, interest, fees, statements, payments.</li>
+<li><span class="term">FAS</span> — <strong>Financial Authorization System</strong>. Real-time yes/no decisions when a card is used.</li>
+<li><span class="term">TRAMS</span> — <strong>Transaction Management System</strong>. The router and editor that moves transaction files between networks and modules.</li>
+<li><span class="term">ITS</span> — <strong>Interchange Transaction System</strong>. Talks to Visa/Mastercard: clearing, settlement, chargebacks.</li>
+<li><span class="term">MBS</span> — <strong>Merchant Bankcard System</strong>. The acquiring side: merchant accounts and merchant settlement.</li>
+<li><span class="term">CDM</span> — <strong>Collections/Debt Management</strong>. Delinquent accounts, collector queues, recovery.</li>
+<li><span class="term">LTS</span> — <strong>Letter Text System</strong>. Generates cardholder and merchant correspondence.</li>
+</ul>
+<div class="diagram">
+<svg viewBox="0 0 640 300" font-family="DM Mono,monospace" font-size="12">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6B6A65"/></marker></defs>
+<rect x="20" y="20" width="130" height="44" rx="8" fill="#EFEFEA" stroke="#D6D4CC"/><text x="85" y="38" text-anchor="middle" fill="#1A1917">Visa / MC</text><text x="85" y="54" text-anchor="middle" fill="#6B6A65" font-size="10">networks</text>
+<rect x="20" y="120" width="130" height="44" rx="8" fill="#EFEFEA" stroke="#D6D4CC"/><text x="85" y="138" text-anchor="middle" fill="#1A1917">FAS</text><text x="85" y="154" text-anchor="middle" fill="#6B6A65" font-size="10">authorisation</text>
+<rect x="255" y="120" width="130" height="44" rx="8" fill="#E8E6E0" stroke="#A8A79F"/><text x="320" y="138" text-anchor="middle" fill="#1A1917">TRAMS</text><text x="320" y="154" text-anchor="middle" fill="#6B6A65" font-size="10">routing &amp; edit</text>
+<rect x="255" y="20" width="130" height="44" rx="8" fill="#EFEFEA" stroke="#D6D4CC"/><text x="320" y="38" text-anchor="middle" fill="#1A1917">ITS</text><text x="320" y="54" text-anchor="middle" fill="#6B6A65" font-size="10">interchange</text>
+<rect x="490" y="120" width="130" height="44" rx="8" fill="#EFEFEA" stroke="#D6D4CC"/><text x="555" y="138" text-anchor="middle" fill="#1A1917">CMS</text><text x="555" y="154" text-anchor="middle" fill="#6B6A65" font-size="10">cardholder accts</text>
+<rect x="255" y="228" width="130" height="44" rx="8" fill="#EFEFEA" stroke="#D6D4CC"/><text x="320" y="246" text-anchor="middle" fill="#1A1917">MBS</text><text x="320" y="262" text-anchor="middle" fill="#6B6A65" font-size="10">merchants</text>
+<rect x="490" y="228" width="130" height="44" rx="8" fill="#EFEFEA" stroke="#D6D4CC"/><text x="555" y="246" text-anchor="middle" fill="#1A1917">CDM · LTS</text><text x="555" y="262" text-anchor="middle" fill="#6B6A65" font-size="10">collections · letters</text>
+<line x1="85" y1="64" x2="85" y2="120" stroke="#6B6A65" marker-end="url(#arr)"/>
+<line x1="150" y1="42" x2="255" y2="42" stroke="#6B6A65" marker-end="url(#arr)" marker-start="url(#arr)"/>
+<line x1="320" y1="64" x2="320" y2="120" stroke="#6B6A65" marker-end="url(#arr)" marker-start="url(#arr)"/>
+<line x1="385" y1="142" x2="490" y2="142" stroke="#6B6A65" marker-end="url(#arr)"/>
+<line x1="320" y1="164" x2="320" y2="228" stroke="#6B6A65" marker-end="url(#arr)"/>
+<line x1="555" y1="164" x2="555" y2="228" stroke="#6B6A65" marker-end="url(#arr)"/>
+<line x1="150" y1="142" x2="255" y2="142" stroke="#6B6A65" marker-end="url(#arr)"/>
+</svg>
+<div class="diagram-cap">The VisionPlus module map: networks talk to FAS (real time) and ITS (files); TRAMS routes everything; CMS owns the account.</div>
+</div>
+<h3>Follow one purchase</h3>
+<p>You tap your card for S$50 at a café. Here is the journey:</p>
+<ol>
+<li><strong>Authorisation (real time, seconds).</strong> The café’s terminal sends the request via its acquirer and the Visa network to your issuing bank, where <strong>FAS</strong> checks the card status, expiry and available credit (open-to-buy) and answers <em>approved</em>. FAS places an <strong>authorisation hold</strong> so you can’t spend the same credit twice. Nothing has hit your account balance yet.</li>
+<li><strong>Clearing (that night, files).</strong> The merchant’s acquirer submits the finalised transaction to Visa, which includes it in a clearing file to your bank. <strong>ITS</strong> receives it, validates the interchange record, and hands it to <strong>TRAMS</strong>.</li>
+<li><strong>Routing &amp; edit.</strong> <strong>TRAMS</strong> converts the record to the internal transaction format, applies edits, and routes it to the right module — here, <strong>CMS</strong> for posting to your account.</li>
+<li><strong>Posting (nightly batch).</strong> <strong>CMS</strong> posts the S$50 to your account, matches and releases the FAS hold, updates the balance on the right plan, and the amount will appear on your next statement.</li>
+<li><strong>Settlement.</strong> ITS also settles the money: your bank pays Visa, Visa pays the acquirer, the acquirer pays the café (if your bank were the acquirer, <strong>MBS</strong> would be paying the café).</li>
+</ol>
+<div class="callout">Notice the two-phase pattern: <strong>authorisation</strong> is a real-time promise checked by FAS; <strong>posting</strong> is the batch reality applied by CMS a day or so later. Many classic support questions (“why does my available balance differ from my current balance?”) are exactly this gap.</div>
+<h3>Issuing vs acquiring</h3>
+<p>Most of this course is about <strong>issuing</strong> — the bank that gave you the card (CMS, FAS, CDM). <strong>Acquiring</strong> — the bank that serves the merchant — lives in MBS. TRAMS and ITS serve both sides, which is why they sit in the middle of the map.</p>
+`},
+{
+id:'ch3', num:3, title:'Hierarchy, PCF and plans',
+blurb:'Organization → Logo → Account, the Processing Control File, and why every balance lives on a plan.',
+body:`
+<p>Before any module makes sense, you need the structures everything is keyed on. VisionPlus is famously <strong>parameter-driven</strong>: behaviour is not hard-coded but looked up from control records arranged in a strict hierarchy.</p>
+<h3>Organization → Logo → Account</h3>
+<ul>
+<li><strong>Organization (Org)</strong> — the top level, typically one per bank, country or processing entity. A 3-digit number (e.g. <span class="term">100</span>). Currency, calendars and system-wide options hang here.</li>
+<li><strong>Logo</strong> — a product family or brand under an Org: “Platinum Visa”, “Co-brand Airline Mastercard”, “Staff card”. Most product-level behaviour — statement look, fee scheme, card design — is defined per Logo.</li>
+<li><strong>Account</strong> — an individual cardholder’s credit-card account under a Logo, carrying balances, limits and status. Cards (plastics) and customers attach to accounts.</li>
+</ul>
+<div class="diagram">
+<svg viewBox="0 0 620 240" font-family="DM Mono,monospace" font-size="12">
+<rect x="230" y="14" width="160" height="40" rx="8" fill="#E8E6E0" stroke="#A8A79F"/><text x="310" y="38" text-anchor="middle" fill="#1A1917">Org 100 · Bank</text>
+<rect x="60" y="100" width="160" height="40" rx="8" fill="#EFEFEA" stroke="#D6D4CC"/><text x="140" y="118" text-anchor="middle" fill="#1A1917">Logo 001</text><text x="140" y="132" text-anchor="middle" fill="#6B6A65" font-size="10">Platinum Visa</text>
+<rect x="400" y="100" width="160" height="40" rx="8" fill="#EFEFEA" stroke="#D6D4CC"/><text x="480" y="118" text-anchor="middle" fill="#1A1917">Logo 002</text><text x="480" y="132" text-anchor="middle" fill="#6B6A65" font-size="10">Co-brand MC</text>
+<rect x="20" y="186" width="110" height="36" rx="8" fill="#F7F6F3" stroke="#D6D4CC"/><text x="75" y="208" text-anchor="middle" fill="#6B6A65" font-size="10">Account …001</text>
+<rect x="150" y="186" width="110" height="36" rx="8" fill="#F7F6F3" stroke="#D6D4CC"/><text x="205" y="208" text-anchor="middle" fill="#6B6A65" font-size="10">Account …002</text>
+<rect x="425" y="186" width="110" height="36" rx="8" fill="#F7F6F3" stroke="#D6D4CC"/><text x="480" y="208" text-anchor="middle" fill="#6B6A65" font-size="10">Account …003</text>
+<line x1="270" y1="54" x2="150" y2="100" stroke="#6B6A65"/><line x1="350" y1="54" x2="470" y2="100" stroke="#6B6A65"/>
+<line x1="110" y1="140" x2="80" y2="186" stroke="#6B6A65"/><line x1="170" y1="140" x2="200" y2="186" stroke="#6B6A65"/><line x1="480" y1="140" x2="480" y2="186" stroke="#6B6A65"/>
+</svg>
+<div class="diagram-cap">The core hierarchy. Parameters set at Org level apply everywhere; Logo-level settings define the product; the account carries the money.</div>
+</div>
+<h3>The Processing Control File (PCF)</h3>
+<p>The <span class="term">PCF</span> is the parameter database of VisionPlus — hundreds of record types holding the settings that drive processing: interest rate tables, fee amounts, statement messages, delinquency aging rules, transaction-code definitions, letter triggers and much more. Records are keyed by Org (and usually Logo), so the same software runs a premium product and a basic product side by side just by reading different parameters.</p>
+<div class="callout">This is why VisionPlus work is often called <strong>“configuration, not code”</strong>: launching a new card product is largely a matter of creating a new Logo and its PCF records. Business analysts who master the parameter hierarchy are extremely valuable — a mis-set parameter at Org level can quietly change behaviour for every product under it.</div>
+<h3>Customers vs accounts vs cards</h3>
+<p>Three related but distinct records: a <strong>customer</strong> (person) record can relate to several <strong>accounts</strong>; each account can have multiple <strong>cards</strong> (embossed plastics — primary and supplementary). Statements and interest live at account level; PIN and card status live at card level. Mixing these up is a classic newcomer error.</p>
+<h3>Plans: where balances actually live</h3>
+<p>An account’s balance is not one number. It is split across <strong>plans</strong> (plan segments), each a bucket of balance with its own pricing rules:</p>
+<ul>
+<li><span class="term">Retail plan</span> — ordinary purchases, e.g. 26.9% APR with an interest-free grace period.</li>
+<li><span class="term">Cash plan</span> — cash advances, higher rate, usually no grace period, interest from day one.</li>
+<li><span class="term">Promotional plans</span> — 0% balance transfers, instalment plans, merchant promotions — each with its own rate and term.</li>
+</ul>
+<p>Every transaction code maps to a plan, so a purchase and a cash withdrawal on the same statement accrue interest completely differently. Payment allocation (which plan a payment pays off first) is also parameter-driven — and is a favourite exam question, because paying the cheapest plan first is good for the bank and paying the dearest first is good for the customer (and is what many regulators now require).</p>
+`},
+{
+id:'ch4', num:4, title:'CMS — Cardholder Management System',
+blurb:'The system of record: accounts, transactions, interest, fees, statements and payments.',
+body:`
+<p><strong>CMS</strong> is the module people usually mean when they say “VisionPlus”. It owns the account master — the record of every card account’s balances, limits, dates and status — and it performs the daily accounting of a card programme.</p>
+<h3>Account creation and embossing</h3>
+<p>When an application is approved (in the bank’s origination system), a new-account feed creates the account in CMS: customer record, account record, card record, credit limit, cycle assignment. CMS then writes an <strong>embossing record</strong> to a nightly file for the card-production vendor — the physical card and (separately, for security) the PIN mailer. Reissue and replacement cards follow the same route.</p>
+<h3>Monetary vs non-monetary transactions</h3>
+<p>Everything that happens to an account is a transaction, in two families:</p>
+<ul>
+<li><strong>Monetary</strong> — anything that moves money: purchases, cash advances, payments, refunds, fees, interest. Identified by <strong>transaction codes</strong> defined in the PCF; the code determines the sign, the plan it posts to, and how it appears on the statement.</li>
+<li><strong>Non-monetary (NMON)</strong> — maintenance actions: address changes, credit-limit changes, status changes (block, lost/stolen), cycle changes. Same audit discipline, no money movement.</li>
+</ul>
+<h3>The statement cycle</h3>
+<p>Every account is assigned a <strong>cycle code</strong> that determines its statement date — accounts are spread across the month so the bank doesn’t print millions of statements in one night. On an account’s cycle night, CMS:</p>
+<ol>
+<li>closes the billing period and computes the <strong>statement balance</strong>;</li>
+<li>assesses <strong>interest</strong> per plan (retail purchases may enjoy a grace period if the previous balance was paid in full; cash rarely does) and periodic <strong>fees</strong> (annual fee, late fee if the previous minimum wasn’t met);</li>
+<li>computes the <strong>minimum payment due</strong> (e.g. the greater of a percentage of balance or a floor amount, plus overdue amounts) and the <strong>payment due date</strong>;</li>
+<li>writes the statement file for printing/e-delivery.</li>
+</ol>
+<div class="callout">Two balances confuse everyone at first: <strong>current balance</strong> (what you owe right now, moves daily) and <strong>statement balance</strong> (a snapshot frozen on cycle date, which is what “pay in full” refers to). Add <strong>available credit / open-to-buy</strong> — limit minus balance minus outstanding authorisation holds — and you can answer most cardholder balance queries.</div>
+<h3>Payments</h3>
+<p>Payments arrive from many channels (GIRO/direct debit, internet banking, branch) via TRAMS and post as credit transactions. CMS then runs <strong>payment allocation</strong>: parameters decide the order in which plans are paid down. Paying at least the minimum by the due date keeps the account current; paying less starts the delinquency clock (chapter 7).</p>
+<h3>Interest and fees, briefly</h3>
+<p>Interest is accrued per plan, typically on the average daily balance at the plan’s rate, and capitalised at cycle. Fees are parameter-driven transactions: late fee, overlimit fee, annual fee, cash-advance fee — each a transaction code with rules in the PCF about when CMS raises it automatically.</p>
+<h3>Online enquiry and maintenance</h3>
+<p>During the online day, bank staff (or middleware serving the mobile app) read and maintain CMS records through CICS screens or APIs: balance and transaction enquiry, address changes, blocks, limit changes, fee reversals. Every maintenance action is logged — in a card business, the audit trail is sacred.</p>
+`},
+{
+id:'ch5', num:5, title:'FAS — Financial Authorization System',
+blurb:'The real-time module: the yes/no decision at the till, open-to-buy, holds and stand-in.',
+body:`
+<p><strong>FAS</strong> is the module with a stopwatch. When a card is tapped anywhere in the world, the network gives the issuer a second or two to answer. FAS holds an always-on, in-memory-fast copy of what it needs to decide: card status, limits, usage accumulators.</p>
+<h3>What FAS checks</h3>
+<p>A typical authorisation request carries the card number (PAN), amount, merchant category, country, and entry mode (chip, contactless, e-commerce). FAS runs it through a gauntlet:</p>
+<ol>
+<li><strong>Card checks</strong> — does the card exist, is it active (not blocked, lost, stolen, expired), does the expiry date match?</li>
+<li><strong>Verification</strong> — PIN (verified against secure hardware), CVV/CVC from the chip or magstripe, and for e-commerce the CVV2 and 3-D Secure result.</li>
+<li><strong>Financial checks</strong> — is there enough <strong>open-to-buy</strong> (credit limit − balance − existing holds)? Cash advances check a separate cash limit.</li>
+<li><strong>Velocity &amp; usage checks</strong> — limits on the number/amount of transactions per day, per merchant type, per country; parameters can block categories (e.g. gambling) per product.</li>
+</ol>
+<p>The answer goes back as an action/response code — approve, decline, refer, or <em>pick up card</em>. Every request and response is logged for the fraud team.</p>
+<div class="diagram">
+<svg viewBox="0 0 640 120" font-family="DM Mono,monospace" font-size="11">
+<defs><marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6B6A65"/></marker></defs>
+<rect x="10" y="40" width="100" height="40" rx="8" fill="#EFEFEA" stroke="#D6D4CC"/><text x="60" y="64" text-anchor="middle">Terminal</text>
+<rect x="150" y="40" width="100" height="40" rx="8" fill="#EFEFEA" stroke="#D6D4CC"/><text x="200" y="64" text-anchor="middle">Acquirer</text>
+<rect x="290" y="40" width="100" height="40" rx="8" fill="#EFEFEA" stroke="#D6D4CC"/><text x="340" y="64" text-anchor="middle">Visa/MC</text>
+<rect x="430" y="40" width="100" height="40" rx="8" fill="#E8E6E0" stroke="#A8A79F"/><text x="480" y="58" text-anchor="middle">FAS</text><text x="480" y="72" text-anchor="middle" font-size="9" fill="#6B6A65">issuer</text>
+<line x1="110" y1="60" x2="150" y2="60" stroke="#6B6A65" marker-end="url(#arr2)" marker-start="url(#arr2)"/>
+<line x1="250" y1="60" x2="290" y2="60" stroke="#6B6A65" marker-end="url(#arr2)" marker-start="url(#arr2)"/>
+<line x1="390" y1="60" x2="430" y2="60" stroke="#6B6A65" marker-end="url(#arr2)" marker-start="url(#arr2)"/>
+<text x="320" y="105" text-anchor="middle" fill="#6B6A65" font-size="10">round trip budget: ~1–2 seconds, 24×7</text>
+</svg>
+<div class="diagram-cap">The authorisation round trip. FAS is the issuer’s decision engine at the end of the chain.</div>
+</div>
+<h3>Authorisation holds and matching</h3>
+<p>An approval creates an <strong>outstanding authorisation</strong> (hold) that reduces open-to-buy immediately, even though the account balance is unchanged. When the clearing record arrives days later and CMS posts it, the hold is <strong>matched</strong> and released. If the clearing never arrives (you returned the goods, the hotel released the deposit), the hold <strong>expires</strong> after a parameter-set number of days and the credit comes back. “Why is my available balance lower than limit-minus-balance?” — outstanding holds, almost every time.</p>
+<h3>FAS and CMS: two views of one account</h3>
+<p>FAS keeps its own authorisation-side records (often called the positive file/cardholder authorisation records), refreshed from CMS in the nightly batch: new accounts, new limits, blocks, updated balances. During the batch window or an outage, <strong>stand-in processing</strong> applies — either the network stands in for the issuer with agreed limits, or FAS itself runs with last-known data. Reconciling FAS’s view with CMS’s view after stand-in is a classic operations task.</p>
+<div class="callout warn">Key exam point: <strong>FAS never bills anyone.</strong> It approves and holds. Money only moves onto the account when CMS posts the cleared transaction. Authorised-but-never-cleared transactions simply evaporate when the hold expires.</div>
+`},
+{
+id:'ch6', num:6, title:'TRAMS & ITS — clearing and interchange',
+blurb:'How transactions physically move: TRAMS the router, ITS the gateway to Visa and Mastercard, and the chargeback lifecycle.',
+body:`
+<p>Authorisation (chapter 5) is only a promise. The money moves later, in files — and two modules own that plumbing.</p>
+<h3>TRAMS: the routing and edit hub</h3>
+<p><strong>TRAMS</strong> (Transaction Management System) is the central post office of VisionPlus. Transactions arrive from many sources — the interchange networks via ITS, ATM switches, payment channels, branch systems, internal fee generators — in many formats. TRAMS:</p>
+<ul>
+<li><strong>converts</strong> external records into the standard internal transaction format;</li>
+<li><strong>edits</strong> them — validating codes, amounts, currencies, and account numbers;</li>
+<li><strong>routes</strong> each one to its destination module: cardholder transactions to CMS, merchant transactions to MBS, network-bound records out through ITS;</li>
+<li><strong>suspends</strong> anything that fails edits into repair queues, where operations staff fix and resubmit (or reject) them.</li>
+</ul>
+<div class="callout">When a transaction “goes missing” between the network and a cardholder statement, the first place an analyst looks is the TRAMS suspense/repair queues. A healthy operation clears them daily; an unhealthy one has a spreadsheet of aged suspense items nobody wants to talk about.</div>
+<h3>ITS: the interchange gateway</h3>
+<p><strong>ITS</strong> (Interchange Transaction System) speaks the networks’ languages — Visa BASE II clearing files, Mastercard IPM — in both directions:</p>
+<ul>
+<li><strong>Incoming interchange</strong> — transactions your cardholders made at other banks’ merchants, arriving in the nightly clearing files. ITS validates them, computes interchange fees, and passes them to TRAMS for posting in CMS.</li>
+<li><strong>Outgoing interchange</strong> — if the bank is also an acquirer, transactions captured from its merchants (via MBS) are formatted by ITS and submitted to the networks so other issuers can bill their cardholders.</li>
+</ul>
+<p>ITS also handles <strong>settlement</strong>: computing each day’s net position with the network (what the bank owes Visa or is owed) so treasury can fund it, and reconciling the network’s settlement reports against what was processed.</p>
+<h3>Disputes and chargebacks</h3>
+<p>When a cardholder disputes a transaction (“I never bought this”, “goods not received”), the issuer can push it back through the network under the scheme’s rules. The lifecycle, all carried by ITS record types:</p>
+<ol>
+<li><strong>Retrieval request</strong> — issuer asks the acquirer for evidence (a copy of the receipt). Increasingly optional under modern rules.</li>
+<li><strong>Chargeback</strong> — issuer returns the transaction under a specific <strong>reason code</strong>; the cardholder is (provisionally) credited and the acquirer/merchant debited.</li>
+<li><strong>Representment (second presentment)</strong> — the acquirer disputes the chargeback with evidence, sending it back to the issuer.</li>
+<li><strong>Arbitration</strong> — if neither side yields, the network rules on it. Losing arbitration costs real fees, so most disputes settle earlier.</li>
+</ol>
+<p>Each step has scheme-imposed time limits, tracked so cases don’t expire. Inside the bank, a disputes team works these cases on VisionPlus screens; the cardholder side (temporary credits, blocked interest on disputed amounts) is handled in CMS.</p>
+<div class="diagram">
+<svg viewBox="0 0 640 150" font-family="DM Mono,monospace" font-size="11">
+<defs><marker id="arr3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6B6A65"/></marker></defs>
+<rect x="15" y="20" width="130" height="38" rx="8" fill="#EFEFEA" stroke="#D6D4CC"/><text x="80" y="43" text-anchor="middle">1 retrieval req</text>
+<rect x="175" y="20" width="130" height="38" rx="8" fill="#FDF0EE" stroke="#C0392B"/><text x="240" y="43" text-anchor="middle" fill="#C0392B">2 chargeback</text>
+<rect x="335" y="20" width="150" height="38" rx="8" fill="#EAF4EE" stroke="#2D7A4F"/><text x="410" y="43" text-anchor="middle" fill="#2D7A4F">3 representment</text>
+<rect x="515" y="20" width="110" height="38" rx="8" fill="#E8E6E0" stroke="#A8A79F"/><text x="570" y="43" text-anchor="middle">4 arbitration</text>
+<line x1="145" y1="39" x2="175" y2="39" stroke="#6B6A65" marker-end="url(#arr3)"/>
+<line x1="305" y1="39" x2="335" y2="39" stroke="#6B6A65" marker-end="url(#arr3)"/>
+<line x1="485" y1="39" x2="515" y2="39" stroke="#6B6A65" marker-end="url(#arr3)"/>
+<text x="80" y="90" text-anchor="middle" fill="#6B6A65" font-size="10">issuer → acquirer</text>
+<text x="240" y="90" text-anchor="middle" fill="#6B6A65" font-size="10">issuer → acquirer</text>
+<text x="410" y="90" text-anchor="middle" fill="#6B6A65" font-size="10">acquirer → issuer</text>
+<text x="570" y="90" text-anchor="middle" fill="#6B6A65" font-size="10">network decides</text>
+<text x="320" y="125" text-anchor="middle" fill="#6B6A65" font-size="10">each step has a scheme deadline and a reason code</text>
+</svg>
+<div class="diagram-cap">The dispute lifecycle carried over interchange.</div>
+</div>
+`},
+{
+id:'ch7', num:7, title:'CDM & LTS — collections and letters',
+blurb:'What happens when the minimum payment doesn’t arrive: delinquency buckets, collector strategies, and correspondence.',
+body:`
+<h3>Delinquency: the clock starts</h3>
+<p>If an account’s minimum payment isn’t received by the due date, CMS marks it <strong>delinquent</strong>. Delinquency is measured in <strong>cycles past due</strong> — miss one payment and you are 1 cycle down; miss the next and you’re 2 cycles down. Banks usually describe these as aging <strong>buckets</strong>:</p>
+<div class="diagram">
+<svg viewBox="0 0 640 110" font-family="DM Mono,monospace" font-size="11">
+<rect x="10" y="25" width="88" height="44" rx="8" fill="#EAF4EE" stroke="#2D7A4F"/><text x="54" y="44" text-anchor="middle" fill="#2D7A4F">Current</text><text x="54" y="60" text-anchor="middle" font-size="9" fill="#6B6A65">0 due</text>
+<rect x="110" y="25" width="88" height="44" rx="8" fill="#F6F0E0" stroke="#9A6A00"/><text x="154" y="44" text-anchor="middle" fill="#9A6A00">Bucket 1</text><text x="154" y="60" text-anchor="middle" font-size="9" fill="#6B6A65">1–29 dpd</text>
+<rect x="210" y="25" width="88" height="44" rx="8" fill="#F6F0E0" stroke="#9A6A00"/><text x="254" y="44" text-anchor="middle" fill="#9A6A00">Bucket 2</text><text x="254" y="60" text-anchor="middle" font-size="9" fill="#6B6A65">30–59 dpd</text>
+<rect x="310" y="25" width="88" height="44" rx="8" fill="#FDF0EE" stroke="#C0392B"/><text x="354" y="44" text-anchor="middle" fill="#C0392B">Bucket 3</text><text x="354" y="60" text-anchor="middle" font-size="9" fill="#6B6A65">60–89 dpd</text>
+<rect x="410" y="25" width="98" height="44" rx="8" fill="#FDF0EE" stroke="#C0392B"/><text x="459" y="44" text-anchor="middle" fill="#C0392B">Buckets 4–6</text><text x="459" y="60" text-anchor="middle" font-size="9" fill="#6B6A65">90–179 dpd</text>
+<rect x="520" y="25" width="110" height="44" rx="8" fill="#E8E6E0" stroke="#A8A79F"/><text x="575" y="44" text-anchor="middle">Charge-off</text><text x="575" y="60" text-anchor="middle" font-size="9" fill="#6B6A65">~180 dpd</text>
+<text x="320" y="98" text-anchor="middle" fill="#6B6A65" font-size="10">dpd = days past due · every missed cycle rolls the account one bucket deeper</text>
+</svg>
+<div class="diagram-cap">Typical delinquency aging. Exact day counts and the charge-off point are bank/regulator specific.</div>
+</div>
+<p>Delinquency has automatic consequences driven by parameters: late fees, blocks on further spending, loss of promotional rates, reporting to credit bureaus, and — deep enough — <strong>charge-off</strong> (writing the debt off the bank’s books, typically around 180 days, after which recovery continues as a post-charge-off activity).</p>
+<h3>CDM: working the queue</h3>
+<p><strong>CDM</strong> (Collections/Debt Management) is the collector’s workbench. Delinquent accounts flow into it nightly and are organised by <strong>strategies</strong> — parameter-driven rules that decide treatment based on bucket, balance, risk score and history. A low-risk, one-cycle-down customer might get only an SMS; a high-balance, three-cycles-down account lands in a phone collector’s <strong>queue</strong>.</p>
+<p>Collectors work accounts on screens showing the full picture — balance, buckets, history of actions — and record outcomes:</p>
+<ul>
+<li><strong>Actions</strong> — calls made, letters sent, results (no answer, disputed, hardship).</li>
+<li><strong>Promises to pay</strong> — the customer commits to an amount by a date; CDM tracks whether the promise is kept and escalates broken promises.</li>
+<li><strong>Arrangements</strong> — restructured payment plans for hardship cases.</li>
+</ul>
+<div class="callout">The economics: every bucket an account rolls deeper roughly doubles the effort to cure it. Collections strategy is therefore an optimisation problem — spend calls where they change behaviour — and CDM strategies are where that logic is configured, not coded.</div>
+<h3>LTS: the letter factory</h3>
+<p><strong>LTS</strong> (Letter Text System) generates correspondence across all modules: welcome letters, statements inserts, late-payment reminders, pre-charge-off warnings, dispute acknowledgements. Letters are <strong>templates</strong> with variable fields, <strong>triggered</strong> either automatically by events and parameters (e.g. “entering bucket 2 sends letter L204”) or manually by staff. Output goes to print files or e-delivery. In a regulated collections process, sending the right letter at the right delinquency stage is a compliance requirement, not a courtesy — which is why letters are wired into the same parameter machinery as everything else.</p>
+`},
+{
+id:'ch8', num:8, title:'MBS — the acquiring side',
+blurb:'A brief tour of the merchant world: merchant accounts, discount fees, and paying the café.',
+body:`
+<p>Everything so far has been the <strong>issuing</strong> side — serving cardholders. <strong>MBS</strong> (Merchant Bankcard System) is the mirror image: it manages the bank’s relationship with <strong>merchants</strong> who accept cards. If your bank both issues cards and signs up shops to accept them, it runs CMS <em>and</em> MBS.</p>
+<h3>The merchant master</h3>
+<p>MBS holds a hierarchy of its own — chains, outlets and terminals — with a <strong>merchant account</strong> for each: legal details, bank account for settlement, <strong>MCC</strong> (merchant category code — 5814 is fast food, 5411 groceries), pricing agreement, and risk parameters. Like CMS, behaviour is parameter-driven per merchant or merchant group.</p>
+<h3>The daily merchant flow</h3>
+<ol>
+<li><strong>Capture.</strong> The merchant’s terminals batch out at end of day; the captured transactions arrive in MBS (via TRAMS).</li>
+<li><strong>Fees.</strong> MBS computes the <strong>merchant discount rate (MDR)</strong> — the percentage the merchant pays for acceptance, e.g. 2.2% — out of which the acquirer pays <strong>interchange</strong> to the issuer and scheme fees to the network, keeping the remainder as margin.</li>
+<li><strong>Funding.</strong> MBS credits the merchant’s bank account with the net amount (gross sales − MDR ± adjustments), on the agreed settlement timeline.</li>
+<li><strong>Onward clearing.</strong> Transactions belonging to other banks’ cardholders are handed to ITS as <strong>outgoing interchange</strong> so those issuers can bill them. (“On-us” transactions — the bank’s own cardholder at the bank’s own merchant — post straight across to CMS without touching the network.)</li>
+</ol>
+<h3>Merchant risk and chargebacks</h3>
+<p>Acquirers carry real risk: if a merchant takes payments and never delivers (or goes bust), chargebacks flow back and the acquirer must fund them if the merchant can’t. MBS therefore tracks chargeback ratios, holds <strong>reserves</strong> for risky merchants, and produces merchant statements itemising sales, fees and chargebacks.</p>
+<div class="callout">For this course, the level to retain: <strong>MBS = merchant accounting</strong>. Merchant onboarding, MDR fee computation, merchant funding, and the acquiring end of chargebacks. If you work purely on the issuing side you may never open an MBS screen — but you must know it exists to understand where interchange comes from.</div>
+`},
+{
+id:'ch9', num:9, title:'The nightly batch & the account lifecycle',
+blurb:'The chain of jobs that runs every night, and one account’s whole life from application to closure — tying every module together.',
+body:`
+<p>Every VisionPlus concept you’ve met so far comes together after midnight. The <strong>nightly batch</strong> is a long, strictly-ordered chain of jobs (JCL on the mainframe scheduler); if it breaks, statements don’t go out and yesterday’s spending never posts, so banks guard the batch window fiercely.</p>
+<h3>A representative batch sequence</h3>
+<div class="diagram">
+<svg viewBox="0 0 660 210" font-family="DM Mono,monospace" font-size="11">
+<defs><marker id="arr4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6B6A65"/></marker></defs>
+<rect x="10" y="20" width="140" height="40" rx="8" fill="#EFEFEA" stroke="#D6D4CC"/><text x="80" y="38" text-anchor="middle">1 receive files</text><text x="80" y="52" text-anchor="middle" font-size="9" fill="#6B6A65">ITS: Visa/MC clearing</text>
+<rect x="180" y="20" width="140" height="40" rx="8" fill="#EFEFEA" stroke="#D6D4CC"/><text x="250" y="38" text-anchor="middle">2 edit &amp; route</text><text x="250" y="52" text-anchor="middle" font-size="9" fill="#6B6A65">TRAMS</text>
+<rect x="350" y="20" width="140" height="40" rx="8" fill="#E8E6E0" stroke="#A8A79F"/><text x="420" y="38" text-anchor="middle">3 post</text><text x="420" y="52" text-anchor="middle" font-size="9" fill="#6B6A65">CMS: apply txns</text>
+<rect x="520" y="20" width="130" height="40" rx="8" fill="#EFEFEA" stroke="#D6D4CC"/><text x="585" y="38" text-anchor="middle">4 cycle</text><text x="585" y="52" text-anchor="middle" font-size="9" fill="#6B6A65">interest·fees·stmts</text>
+<rect x="10" y="120" width="140" height="40" rx="8" fill="#EFEFEA" stroke="#D6D4CC"/><text x="80" y="138" text-anchor="middle">5 age &amp; collect</text><text x="80" y="152" text-anchor="middle" font-size="9" fill="#6B6A65">CDM buckets/queues</text>
+<rect x="180" y="120" width="140" height="40" rx="8" fill="#EFEFEA" stroke="#D6D4CC"/><text x="250" y="138" text-anchor="middle">6 letters</text><text x="250" y="152" text-anchor="middle" font-size="9" fill="#6B6A65">LTS output</text>
+<rect x="350" y="120" width="140" height="40" rx="8" fill="#EFEFEA" stroke="#D6D4CC"/><text x="420" y="138" text-anchor="middle">7 refresh auth</text><text x="420" y="152" text-anchor="middle" font-size="9" fill="#6B6A65">update FAS records</text>
+<rect x="520" y="120" width="130" height="40" rx="8" fill="#EFEFEA" stroke="#D6D4CC"/><text x="585" y="138" text-anchor="middle">8 outputs</text><text x="585" y="152" text-anchor="middle" font-size="9" fill="#6B6A65">embossing·GL·reports</text>
+<line x1="150" y1="40" x2="180" y2="40" stroke="#6B6A65" marker-end="url(#arr4)"/>
+<line x1="320" y1="40" x2="350" y2="40" stroke="#6B6A65" marker-end="url(#arr4)"/>
+<line x1="490" y1="40" x2="520" y2="40" stroke="#6B6A65" marker-end="url(#arr4)"/>
+<path d="M585,60 C585,95 80,85 80,120" fill="none" stroke="#6B6A65" marker-end="url(#arr4)"/>
+<line x1="150" y1="140" x2="180" y2="140" stroke="#6B6A65" marker-end="url(#arr4)"/>
+<line x1="320" y1="140" x2="350" y2="140" stroke="#6B6A65" marker-end="url(#arr4)"/>
+<line x1="490" y1="140" x2="520" y2="140" stroke="#6B6A65" marker-end="url(#arr4)"/>
+<text x="330" y="195" text-anchor="middle" fill="#6B6A65" font-size="10">strict order: you cannot cycle before you post, or age before you cycle</text>
+</svg>
+<div class="diagram-cap">A simplified nightly batch. Real installations run hundreds of jobs, but the order of these stages is universal.</div>
+</div>
+<p>Alongside the money jobs, the batch produces the operational outputs: the <strong>embossing file</strong> for new/reissued cards, <strong>general ledger</strong> entries summarising the day for the bank’s books, bureau reporting, settlement totals for treasury, and hundreds of control <strong>reports</strong> that operations check each morning (posting totals, suspense counts, batch-vs-online reconciliation).</p>
+<div class="callout warn">Batch discipline explains a lot of “weird” card behaviour: your payment made at 11pm shows tomorrow (it posts in tonight’s batch); your available credit updated instantly but the balance didn’t (FAS hold now, CMS posting later); statements arrive on <em>your cycle date</em>, not month-end (cycle codes spread the load).</div>
+<h3>One account, cradle to grave</h3>
+<p>Now run the whole course in one story:</p>
+<ol>
+<li><strong>Application approved</strong> → account created in <strong>CMS</strong> under Org 100 / Logo 001, cycle 15; embossing record cut; card and PIN mailer produced; FAS record created.</li>
+<li><strong>First purchase</strong> → <strong>FAS</strong> approves and holds; clearing arrives via <strong>ITS</strong>; <strong>TRAMS</strong> routes; <strong>CMS</strong> posts to the retail plan; hold released.</li>
+<li><strong>Cycle night</strong> → CMS computes interest (none — balance paid in full last cycle), assesses no fees, sets minimum due, produces the statement.</li>
+<li><strong>A cash advance</strong> → posts to the cash plan; interest accrues from day one at the higher rate.</li>
+<li><strong>A dispute</strong> → cardholder challenges a charge; chargeback raised through <strong>ITS</strong>; provisional credit in CMS; acquirer represents; case settles.</li>
+<li><strong>Hard times</strong> → a minimum payment is missed; CMS raises a late fee and the account rolls to bucket 1; <strong>CDM</strong> queues it under a soft strategy; <strong>LTS</strong> sends a reminder; the customer pays and the account cures.</li>
+<li><strong>Closure</strong> → years later the customer closes the account: NMON status change, final statement, balance paid to zero, record retained for audit.</li>
+</ol>
+<p>If you can narrate that story — naming which module acts at each step, online or batch, and which parameters govern it — you have genuinely learned the shape of VisionPlus. Everything deeper (screen IDs, record layouts, product parameters) is detail you can now hang on this frame.</p>
+`}
+];
+/* ── Quiz bank ──────────────────────────────────────────────────── */
+const QUIZ = {
+ch1:[
+{q:'What is VisionPlus?', opts:['A mobile banking app framework','A card and consumer-lending management platform used by issuing banks','A stock trading system','A core deposits/current-account system'], a:1, why:'VisionPlus is the back-office card management platform — the system of record for card accounts, from authorisation support to statements and collections.'},
+{q:'Which company owns VisionPlus today?', opts:['IBM','Visa','Fiserv (via First Data, originally PaySys International)','Oracle'], a:2, why:'PaySys International built it, First Data acquired PaySys in 2001, and First Data merged into Fiserv in 2019.'},
+{q:'Which technology stack does classic VisionPlus run on?', opts:['Java microservices on Kubernetes','COBOL and CICS on IBM mainframes with VSAM files and JCL batch','Python and PostgreSQL','.NET on Windows Server'], a:1, why:'VisionPlus is classic mainframe software: COBOL programs, CICS online screens, VSAM data, JCL nightly batch.'},
+{q:'What is the "double life" of VisionPlus?', opts:['It serves both retail and corporate cards','It runs online (real-time enquiries/auths) by day and heavy batch processing by night','It supports two currencies per account','It is deployed in two data centres'], a:1, why:'Understanding what happens online versus in the nightly batch is fundamental to understanding the platform.'},
+{q:'Why do banks still run VisionPlus decades on?', opts:['Regulators forbid replacing it','It is free','Migrating millions of live card accounts is high-risk and the platform is deep and reliable','No other card systems exist'], a:2, why:'Core migrations are multi-year, high-risk programmes, and 30+ years of parameters cover nearly any card scheme — so the installed base persists.'}
+],
+ch2:[
+{q:'Which module is the "heart" of VisionPlus, owning card accounts, balances and statements?', opts:['FAS','TRAMS','CMS','ITS'], a:2, why:'CMS — the Cardholder Management System — is the system of record for accounts.'},
+{q:'A card is tapped at a terminal. Which module answers the real-time approve/decline?', opts:['CMS','FAS','MBS','LTS'], a:1, why:'FAS, the Financial Authorization System, makes the real-time decision within the network’s time budget.'},
+{q:'What is TRAMS’s job?', opts:['Printing statements','Converting, editing and routing transactions between networks and modules','Storing customer addresses','Calculating interest'], a:1, why:'TRAMS is the routing and edit hub — the post office between ITS, CMS, MBS and other sources.'},
+{q:'In the S$50 café purchase example, when does the amount actually hit your account balance?', opts:['The moment FAS approves it','When the clearing record arrives and CMS posts it in batch','When the statement prints','When you pay your bill'], a:1, why:'Authorisation is only a hold; the balance changes when CMS posts the cleared transaction, typically a day or so later.'},
+{q:'Which pair correctly separates issuing from acquiring?', opts:['Issuing = CMS/FAS/CDM; acquiring = MBS','Issuing = MBS; acquiring = CMS','Issuing = ITS only; acquiring = TRAMS only','They are the same thing'], a:0, why:'Issuing modules serve cardholders (CMS, FAS, CDM); MBS serves merchants. TRAMS and ITS serve both sides.'}
+],
+ch3:[
+{q:'What is the correct top-down hierarchy in VisionPlus?', opts:['Logo → Org → Account','Organization → Logo → Account','Account → Logo → Organization','Organization → Account → Logo'], a:1, why:'Org (bank/entity) at the top, Logo (product/brand) beneath it, and individual accounts under a Logo.'},
+{q:'What is the PCF?', opts:['A COBOL compiler','The Processing Control File — the parameter records that drive processing behaviour','The card printer interface','A network settlement report'], a:1, why:'The PCF holds the parameters (rates, fees, aging rules, letter triggers…) keyed by Org/Logo that make VisionPlus configuration-driven.'},
+{q:'Why is launching a new card product often "configuration, not code"?', opts:['Because the source code is lost','Because a new Logo plus its PCF parameter records can define the product without programming','Because products are hard-coded','Because only Fiserv can change code'], a:1, why:'The same software serves many products by reading different Logo-level parameters.'},
+{q:'A customer’s purchases and cash advances accrue interest differently because…', opts:['they post to different plans, each with its own rate and grace rules','cash is a different currency','FAS charges the interest','the card has two PANs'], a:0, why:'Balances live on plans (retail, cash, promotional); each plan segment carries its own pricing.'},
+{q:'Payment allocation order (which plan gets paid first) matters because…', opts:['it changes the statement date','paying low-rate plans first favours the bank; paying high-rate first favours the customer — and it is parameter-driven','it decides which card is embossed','it sets the credit limit'], a:1, why:'Allocation is configured in parameters; many regulators now require highest-rate-first allocation.'}
+],
+ch4:[
+{q:'Which of these is a NON-monetary (NMON) transaction?', opts:['A purchase','A late fee','An address change','Interest capitalisation'], a:2, why:'NMON transactions are maintenance actions that move no money — address changes, status changes, limit changes.'},
+{q:'What does an account’s cycle code determine?', opts:['Its interest rate','Its statement date','Its credit limit','Its card design'], a:1, why:'Cycle codes spread accounts across the month so statements (and the associated batch work) are staggered.'},
+{q:'What happens on an account’s cycle night?', opts:['Only a backup is taken','The billing period closes: interest and fees assess, minimum due and due date are set, and the statement is produced','The card is reissued','FAS is switched off'], a:1, why:'Cycling is the monthly close for that account: statement balance, interest, fees, minimum due, statement output.'},
+{q:'Current balance vs statement balance — which is right?', opts:['They are always equal','Current balance moves daily; statement balance is the snapshot frozen at cycle date','Statement balance includes future spending','Current balance only includes fees'], a:1, why:'"Pay in full" refers to the statement balance; the current balance keeps moving as new transactions post.'},
+{q:'A new account is approved. How does the physical card get made?', opts:['CMS writes an embossing record to a nightly file for the card-production vendor','FAS prints it','The branch types it','TRAMS routes plastic'], a:0, why:'Embossing records flow out in the batch; PIN mailers are produced separately for security.'}
+],
+ch5:[
+{q:'What is open-to-buy?', opts:['The card’s expiry window','Credit limit minus balance minus outstanding authorisation holds','The merchant’s float','The minimum payment'], a:1, why:'Open-to-buy is the credit actually available right now, after existing holds are counted.'},
+{q:'FAS approves a S$200 hotel deposit that is never claimed. What happens?', opts:['It posts after 10 years','The authorisation hold expires after a parameter-set number of days and the credit returns','CMS bills it anyway','The card is blocked'], a:1, why:'Unmatched authorisations expire; only cleared transactions posted by CMS ever hit the balance.'},
+{q:'Which is NOT typically checked by FAS during authorisation?', opts:['Card status and expiry','PIN/CVV verification','Whether the cardholder’s statement printed correctly last month','Velocity/usage limits'], a:2, why:'FAS checks card, verification, financial and velocity rules in real time; statement production is CMS batch business.'},
+{q:'What is stand-in processing?', opts:['A fraud investigation','Authorisation decisions made with agreed limits when the issuer’s host is unavailable (e.g. during batch)','Manual voucher processing','A test environment'], a:1, why:'During outages or the batch window, the network or FAS itself "stands in" using last-known data, reconciled afterwards.'},
+{q:'Why does FAS keep its own cardholder records rather than reading CMS directly for every auth?', opts:['CMS refuses connections','FAS needs answer-in-milliseconds data available 24×7, refreshed from CMS in batch','The records are in different currencies','Regulation forbids it'], a:1, why:'The authorisation-side records (positive file) are optimised for speed and availability, synced nightly from CMS.'}
+],
+ch6:[
+{q:'A transaction fails TRAMS edits. Where does it go?', opts:['It is silently deleted','Into suspense/repair queues for operations to fix and resubmit','Straight to the cardholder','Back to Visa automatically'], a:1, why:'Suspense queues are the first place analysts look when a transaction "goes missing" between network and statement.'},
+{q:'Incoming interchange means…', opts:['transactions your cardholders made at other banks’ merchants, arriving for posting','cash deposits at branches','new card applications','fee reversals'], a:0, why:'Incoming files from the networks carry your cardholders’ activity elsewhere; ITS validates them and TRAMS routes them to CMS.'},
+{q:'Which module formats and exchanges Visa BASE II / Mastercard IPM clearing files?', opts:['CDM','LTS','ITS','CMS'], a:2, why:'ITS is the interchange gateway in both directions, and also computes settlement positions.'},
+{q:'Put the dispute lifecycle in order:', opts:['Chargeback → retrieval → arbitration → representment','Retrieval request → chargeback → representment → arbitration','Arbitration → chargeback → retrieval → representment','Representment → retrieval → chargeback → arbitration'], a:1, why:'Retrieval (optional evidence request), chargeback with a reason code, representment by the acquirer, then arbitration if unresolved.'},
+{q:'Who is provisionally credited when an issuer raises a chargeback?', opts:['The merchant','The acquirer','The cardholder','The network'], a:2, why:'The cardholder typically receives a provisional credit while the dispute is worked; the acquirer/merchant side is debited.'}
+],
+ch7:[
+{q:'When does an account become delinquent?', opts:['When it is over limit','When the minimum payment is not received by the due date','When a dispute is raised','When the card expires'], a:1, why:'Missing the minimum by the due date starts the delinquency clock; each further missed cycle rolls the account a bucket deeper.'},
+{q:'An account is "2 cycles past due". Roughly which bucket/day range is that?', opts:['1–29 days past due','30–59 days past due','90–119 days past due','Charged off'], a:1, why:'Bucket 2 is typically 30–59 days past due — two missed payment cycles.'},
+{q:'What is charge-off?', opts:['A fee for using an ATM','Writing the debt off the bank’s books (typically ~180 days past due), with recovery continuing afterwards','Closing a merchant account','Reversing interest'], a:1, why:'Around bucket 6/180dpd the debt is written off for accounting purposes, though collection/recovery efforts continue.'},
+{q:'In CDM, what decides whether an account gets an SMS versus a phone collector’s queue?', opts:['The strategy — parameter rules using bucket, balance, risk score and history','The cardholder’s choice','Alphabetical order','The card colour'], a:0, why:'Strategies segment delinquent accounts so effort goes where it changes behaviour.'},
+{q:'What is a "promise to pay" in collections?', opts:['A letter template','A customer commitment to pay an amount by a date, tracked and escalated if broken','The bank’s marketing pledge','An interest waiver'], a:1, why:'Collectors record promises; CDM monitors whether they are kept and escalates broken ones.'}
+],
+ch8:[
+{q:'MBS manages…', opts:['cardholder statements','the bank’s merchant relationships: merchant accounts, fees and settlement','PIN generation','credit bureau files'], a:1, why:'MBS is the acquiring module — the mirror image of CMS, serving merchants instead of cardholders.'},
+{q:'What is the merchant discount rate (MDR)?', opts:['A cardholder’s interest rate','The percentage a merchant pays for card acceptance, out of which interchange and scheme fees are paid','A loyalty discount','The FX rate'], a:1, why:'The acquirer keeps MDR minus interchange (paid to issuers) minus scheme fees as its margin.'},
+{q:'An "on-us" transaction is…', opts:['a transaction routed twice through Visa','the bank’s own cardholder buying at the bank’s own merchant — posting across without touching the network','a foreign transaction','a declined authorisation'], a:1, why:'On-us activity never leaves the bank: MBS captures it and CMS posts it, with no interchange.'},
+{q:'What does MCC stand for and do?', opts:['Merchant Category Code — classifies the merchant’s business (e.g. 5411 groceries)','Master Card Certificate','Monthly Cycle Code','Merchant Credit Ceiling'], a:0, why:'MCCs drive pricing, rewards, usage restrictions and reporting.'},
+{q:'Why do acquirers hold reserves against some merchants?', opts:['To pay staff bonuses','Because if a merchant fails to deliver goods, chargebacks flow back and the acquirer must fund them','Regulators require reserves for all merchants','To earn interest'], a:1, why:'Merchant risk is real: chargeback exposure lands on the acquirer if the merchant cannot pay.'}
+],
+ch9:[
+{q:'Why is batch job order so strict?', opts:['Tradition','Because stages depend on each other — you cannot cycle before posting, or age delinquency before cycling','To save electricity','Because JCL forbids parallelism'], a:1, why:'Each stage consumes the previous stage’s output; a failure mid-chain blocks everything downstream.'},
+{q:'You pay your card bill at 11pm. Why does it show tomorrow?', opts:['The bank lost it','Payments post in the nightly batch, not in real time','Visa is closed','Your card expired'], a:1, why:'Channel payments queue through TRAMS and post in the CMS batch run — a classic online-vs-batch behaviour.'},
+{q:'Which of these is refreshed from CMS to FAS during the batch?', opts:['Statement PDFs','New accounts, limits, blocks and balances for the authorisation records','JCL source code','Merchant categories'], a:1, why:'The nightly refresh keeps FAS’s authorisation-side view aligned with the CMS system of record.'},
+{q:'Statements arrive on your cycle date rather than month-end because…', opts:['postal schedules','cycle codes deliberately spread accounts across the month to stagger the workload','interest rules require it','the network decides the date'], a:1, why:'Load-spreading via cycle codes is why different customers of the same bank get statements on different days.'},
+{q:'In the cradle-to-grave story, which sequence is correct for a first purchase?', opts:['CMS posts → FAS approves → ITS clears','FAS approves and holds → ITS receives clearing → TRAMS routes → CMS posts and releases the hold','TRAMS approves → CMS clears → FAS posts','ITS approves → FAS clears → TRAMS posts'], a:1, why:'Real-time authorisation first, then file-based clearing, routing, and batch posting — the platform’s fundamental rhythm.'}
+]
+};
+/* ── Glossary (card:true items also become flashcards) ──────────── */
+const GLOSSARY = [
+{t:'Account', d:'An individual cardholder’s credit account under a Logo — carries balances, limits, cycle code and status. Cards and customers attach to it.', card:true},
+{t:'Acquirer', d:'The bank/processor that serves the merchant, captures card transactions and funds the merchant. The acquiring side of VisionPlus is MBS.', card:true},
+{t:'Aging (delinquency)', d:'The nightly process of measuring how far past due an account is and rolling it through buckets (1–29 dpd, 30–59 dpd, …).'},
+{t:'Arbitration', d:'Final stage of a dispute: the card network rules on a chargeback that issuer and acquirer could not resolve.'},
+{t:'Authorisation', d:'The real-time approve/decline decision when a card is used, made by FAS within the network’s time budget. Creates a hold; moves no money.', card:true},
+{t:'Authorisation hold', d:'The reservation an approval places against open-to-buy until the cleared transaction posts (match) or the hold expires.', card:true},
+{t:'Batch window', d:'The overnight period when the online day closes and the chain of batch jobs runs: posting, cycling, aging, outputs.', card:true},
+{t:'Bucket', d:'A delinquency stage measured in cycles/days past due. Bucket 1 = 1–29 dpd, bucket 2 = 30–59 dpd, and so on to charge-off.', card:true},
+{t:'CardPac', d:'PaySys’s earlier card platform, predecessor of VisionPLUS — still occasionally encountered in older shops.'},
+{t:'Charge-off', d:'Writing off a deeply delinquent debt (typically ~180 days past due) from the bank’s books; recovery continues post-charge-off.', card:true},
+{t:'Chargeback', d:'An issuer returning a disputed transaction through the network under a reason code; cardholder provisionally credited, acquirer debited.', card:true},
+{t:'CICS', d:'IBM’s mainframe transaction monitor that serves VisionPlus online screens and real-time processing.', card:true},
+{t:'Clearing', d:'The file-based exchange (after authorisation) in which the finalised transaction travels from acquirer through the network to the issuer for posting.', card:true},
+{t:'CMS', d:'Cardholder Management System — the heart of VisionPlus: account master, posting, interest, fees, statements, payments.', card:true},
+{t:'CDM', d:'Collections/Debt Management — the collections module: strategies, collector queues, actions, promises to pay.', card:true},
+{t:'Current balance', d:'What the account owes right now; moves daily as transactions post. Contrast with statement balance.'},
+{t:'Customer record', d:'The person, as distinct from the account. One customer can relate to several accounts; one account can have several cards.'},
+{t:'CVV/CVC', d:'Card verification values checked during authorisation — from chip/magstripe (CVV) or the printed code for e-commerce (CVV2).'},
+{t:'Cycle code', d:'The account attribute that sets its statement date, spreading accounts across the month to stagger batch workload.', card:true},
+{t:'Cycling', d:'The monthly close for an account on its cycle night: interest and fees assessed, minimum due set, statement produced.', card:true},
+{t:'Delinquency', d:'The state of an account whose minimum payment was not received by the due date; measured in cycles/buckets past due.', card:true},
+{t:'dpd', d:'Days past due — the standard measure of delinquency depth.'},
+{t:'Embossing', d:'The production of physical cards. CMS writes embossing records to a nightly file for the card vendor; PIN mailers are produced separately.', card:true},
+{t:'FAS', d:'Financial Authorization System — the real-time module answering approve/decline, managing holds, velocity checks and stand-in.', card:true},
+{t:'First Data', d:'The processor that acquired PaySys (and VisionPLUS) in 2001; merged into Fiserv in 2019.'},
+{t:'Fiserv', d:'Current owner of VisionPLUS following its 2019 merger with First Data.'},
+{t:'General ledger (GL) interface', d:'Batch output summarising the day’s card activity as accounting entries for the bank’s books.'},
+{t:'Grace period', d:'The interest-free window on retail purchases when the previous statement balance was paid in full. Cash advances rarely get one.', card:true},
+{t:'Incoming interchange', d:'Network clearing files carrying your cardholders’ transactions at other banks’ merchants, received by ITS for posting.'},
+{t:'Interchange', d:'The fee flow between acquirers and issuers on card transactions, set by network rules — and the name for the clearing exchange itself.', card:true},
+{t:'ITS', d:'Interchange Transaction System — the gateway to Visa/Mastercard: clearing files in both directions, settlement, chargebacks.', card:true},
+{t:'JCL', d:'Job Control Language — how mainframe batch jobs (the nightly chain) are defined and scheduled.'},
+{t:'Logo', d:'The product/brand level under an Organization — e.g. "Platinum Visa". Most product behaviour is parameterised per Logo.', card:true},
+{t:'LTS', d:'Letter Text System — template-based correspondence generation, triggered by events/parameters or manually.', card:true},
+{t:'MBS', d:'Merchant Bankcard System — the acquiring module: merchant accounts, MDR fees, merchant funding and chargeback handling.', card:true},
+{t:'MCC', d:'Merchant Category Code — four digits classifying the merchant’s business (5411 groceries, 5814 fast food); drives pricing, rewards and blocks.', card:true},
+{t:'MDR', d:'Merchant Discount Rate — the percentage a merchant pays for acceptance; funds interchange and scheme fees, remainder is acquirer margin.', card:true},
+{t:'Minimum payment due', d:'The smallest amount that keeps the account current — typically the greater of a percentage of balance or a floor, plus overdue amounts.'},
+{t:'Monetary transaction', d:'Any transaction that moves money: purchases, payments, fees, interest. Defined by transaction codes in the PCF.'},
+{t:'NMON (non-monetary)', d:'Maintenance transactions moving no money: address, limit, status and cycle changes — fully audited.', card:true},
+{t:'On-us transaction', d:'The bank’s own cardholder at the bank’s own merchant — posts internally without touching the network.'},
+{t:'Open-to-buy', d:'Available credit right now: limit − balance − outstanding authorisation holds.', card:true},
+{t:'Organization (Org)', d:'The top of the hierarchy — typically one per bank/country/entity; system-wide parameters hang here.', card:true},
+{t:'Outgoing interchange', d:'Acquired transactions submitted by ITS to the networks so other issuers can bill their cardholders.'},
+{t:'PAN', d:'Primary Account Number — the card number embossed on the plastic.'},
+{t:'Payment allocation', d:'Parameter-driven order in which a payment pays down plans; highest-rate-first favours the customer and is often required by regulators.', card:true},
+{t:'PaySys International', d:'The Atlanta company that created VisionPLUS (successor to its CardPac product); acquired by First Data in 2001.'},
+{t:'PCF', d:'Processing Control File — the parameter database of VisionPlus: rates, fees, aging rules, transaction codes, letter triggers, keyed by Org/Logo.', card:true},
+{t:'Plan (plan segment)', d:'A bucket of account balance with its own pricing: retail, cash, promotional/instalment. Every transaction code maps to a plan.', card:true},
+{t:'Positive file', d:'FAS’s authorisation-side cardholder records, refreshed nightly from CMS, optimised for millisecond decisions 24×7.'},
+{t:'Posting', d:'The batch application of cleared transactions to accounts by CMS — when money actually hits the balance.', card:true},
+{t:'Promise to pay', d:'A collections commitment (amount by date) recorded in CDM, tracked and escalated if broken.'},
+{t:'Reason code', d:'The network-defined code stating why a chargeback was raised; determines evidence requirements and deadlines.'},
+{t:'Representment', d:'The acquirer’s rebuttal of a chargeback (second presentment), returning it to the issuer with evidence.'},
+{t:'Retrieval request', d:'An issuer’s request for transaction evidence from the acquirer — the optional first step of a dispute.'},
+{t:'Settlement', d:'Computing and funding the net money positions between issuer, network, acquirer and merchant for a day’s activity.'},
+{t:'Stand-in processing', d:'Authorisation with agreed limits by the network (or FAS on stale data) while the issuer host is unavailable; reconciled afterwards.', card:true},
+{t:'Statement balance', d:'The balance snapshot frozen on cycle date — what "pay in full" refers to.'},
+{t:'Strategy (collections)', d:'Parameter rules in CDM deciding treatment by bucket, balance, risk score and history — SMS versus collector queue.'},
+{t:'Suspense/repair queue', d:'Where TRAMS parks transactions that fail edits until operations fix, resubmit or reject them.', card:true},
+{t:'TRAMS', d:'Transaction Management System — converts, edits and routes transactions between networks, channels and modules.', card:true},
+{t:'Transaction code', d:'The PCF-defined code identifying each transaction type — its sign, target plan and statement description.'},
+{t:'Velocity checks', d:'Authorisation-time limits on count/amount of transactions per period, merchant type or country.'},
+{t:'VSAM', d:'IBM’s mainframe file system holding VisionPlus data in classic deployments (DB2 in some).'}
+];
+
+/* ── State ──────────────────────────────────────────────────────── */
+const LS_KEY='vplus-progress-v1';
+let P; try{P=JSON.parse(localStorage.getItem(LS_KEY))||{}}catch(e){P={}}
+P.done=P.done||{}; P.best=P.best||{};
+function save(){localStorage.setItem(LS_KEY,JSON.stringify(P)); renderHdr(); renderChapList();}
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+
+/* ── Header progress ────────────────────────────────────────────── */
+function renderHdr(){
+  const done=Object.keys(P.done).length, total=CHAPTERS.length;
+  const scores=Object.values(P.best);
+  const best=scores.length?Math.max(...scores):null;
+  $('hdrProgress').textContent = done+'/'+total+' chapters'+(best!==null?' · best quiz '+best+'%':'');
+}
+
+/* ── Tabs ───────────────────────────────────────────────────────── */
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));
+  document.querySelectorAll('.tab-content').forEach(x=>x.classList.toggle('active',x.id==='tab-'+b.dataset.tab));
+}));
+
+/* ── Learn ──────────────────────────────────────────────────────── */
+let curCh=0;
+function renderChapList(){
+  $('chapList').innerHTML=CHAPTERS.map((c,i)=>
+    '<div class="chap-item'+(i===curCh?' active':'')+(P.done[c.id]?' done':'')+'" data-i="'+i+'">'+
+    '<span class="chap-num">'+c.num+'</span><span class="chap-title">'+c.title+'</span>'+
+    (P.done[c.id]?'<span class="chap-check">✓</span>':'')+'</div>').join('');
+  document.querySelectorAll('.chap-item').forEach(el=>el.addEventListener('click',()=>{openChapter(+el.dataset.i);}));
+}
+function openChapter(i){
+  curCh=i; const c=CHAPTERS[i]; const isDone=!!P.done[c.id]; const last=i===CHAPTERS.length-1;
+  $('lessonPane').innerHTML=
+    '<div class="lesson-hdr"><div class="lesson-kicker">Chapter '+c.num+' of '+CHAPTERS.length+'</div>'+
+    '<h2>'+c.title+'</h2><div class="lesson-blurb">'+c.blurb+'</div></div>'+
+    '<div class="lesson-body">'+c.body+'</div>'+
+    '<div class="lesson-foot">'+
+    '<button class="btn '+(isDone?'done-btn':'primary')+'" id="markDone">'+(isDone?'✓ Completed — tap to unmark':'Mark chapter complete')+'</button>'+
+    (last?'':'<button class="btn" id="nextCh">Next chapter →</button>')+
+    '</div>';
+  renderChapList();
+  $('markDone').addEventListener('click',()=>{ if(P.done[c.id]) delete P.done[c.id]; else P.done[c.id]=true; save(); openChapter(i); });
+  const n=$('nextCh'); if(n) n.addEventListener('click',()=>{openChapter(i+1); window.scrollTo({top:0,behavior:'smooth'});});
+  window.scrollTo({top:0});
+}
+
+/* ── Quiz ───────────────────────────────────────────────────────── */
+let quiz={qs:[],i:0,score:0,topic:null};
+function shuffled(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function initQuizTopics(){
+  $('quizTopic').innerHTML='<option value="all">All topics ('+Object.values(QUIZ).reduce((n,a)=>n+a.length,0)+' questions)</option>'+
+    CHAPTERS.map(c=>'<option value="'+c.id+'">Ch '+c.num+' — '+c.title+' ('+QUIZ[c.id].length+')</option>').join('');
+}
+$('quizStart').addEventListener('click',()=>{
+  const t=$('quizTopic').value;
+  const pool=t==='all'?Object.entries(QUIZ).flatMap(([cid,qs])=>qs.map(q=>({...q,cid}))):QUIZ[t].map(q=>({...q,cid:t}));
+  quiz={qs:shuffled(pool),i:0,score:0,topic:t};
+  renderQuizQ();
+});
+function renderQuizQ(){
+  const q=quiz.qs[quiz.i];
+  const bestKey=quiz.topic, prevBest=P.best[bestKey];
+  $('quizArea').innerHTML=
+    '<div class="quiz-card"><div class="quiz-meta"><span>Question '+(quiz.i+1)+' / '+quiz.qs.length+'</span>'+
+    '<span>score '+quiz.score+(prevBest!==undefined?' · best '+prevBest+'%':'')+'</span></div>'+
+    '<div class="quiz-q">'+esc(q.q)+'</div>'+
+    q.opts.map((o,j)=>'<button class="quiz-opt" data-j="'+j+'">'+esc(o)+'</button>').join('')+
+    '<div class="quiz-why" id="quizWhy"></div>'+
+    '<div style="text-align:right;margin-top:6px;"><button class="btn primary" id="quizNext" style="display:none;">'+(quiz.i+1<quiz.qs.length?'Next question →':'See result')+'</button></div></div>';
+  document.querySelectorAll('.quiz-opt').forEach(b=>b.addEventListener('click',()=>{
+    const j=+b.dataset.j;
+    document.querySelectorAll('.quiz-opt').forEach((x,k)=>{x.disabled=true; if(k===q.a)x.classList.add('correct'); else if(k===j)x.classList.add('wrong');});
+    if(j===q.a)quiz.score++;
+    const w=$('quizWhy'); w.textContent=(j===q.a?'Correct. ':'Not quite. ')+q.why; w.classList.add('show');
+    $('quizNext').style.display='inline-block';
+    document.querySelector('.quiz-meta span:last-child').textContent='score '+quiz.score+(prevBest!==undefined?' · best '+prevBest+'%':'');
+  }));
+  $('quizNext').addEventListener('click',()=>{ quiz.i++; if(quiz.i<quiz.qs.length)renderQuizQ(); else renderQuizResult(); });
+}
+function renderQuizResult(){
+  const pct=Math.round(100*quiz.score/quiz.qs.length);
+  const prev=P.best[quiz.topic];
+  if(prev===undefined||pct>prev){P.best[quiz.topic]=pct; save();}
+  const cls=pct>=80?'good':pct>=50?'ok':'bad';
+  const verdict=pct>=80?'Strong — you know this material.':pct>=50?'Getting there — reread the chapter and retry.':'Early days — work through the chapter again, then come back.';
+  $('quizArea').innerHTML='<div class="quiz-card"><div class="quiz-result">'+
+    '<div class="quiz-score '+cls+'">'+pct+'%</div>'+
+    '<div class="quiz-verdict">'+quiz.score+' of '+quiz.qs.length+' correct. '+verdict+(prev!==undefined&&pct>prev?' New personal best.':'')+'</div>'+
+    '<button class="btn primary" id="quizAgain">Try again</button> <button class="btn" id="quizOther">Choose another topic</button>'+
+    '</div></div>';
+  $('quizAgain').addEventListener('click',()=>{quiz.qs=shuffled(quiz.qs);quiz.i=0;quiz.score=0;renderQuizQ();});
+  $('quizOther').addEventListener('click',()=>{$('quizArea').innerHTML='';window.scrollTo({top:0});});
+}
+
+/* ── Flashcards ─────────────────────────────────────────────────── */
+let fc={deck:[],i:0,flipped:false,again:[],known:0,total:0};
+function fcStart(){
+  fc.deck=shuffled(GLOSSARY.filter(g=>g.card)); fc.i=0; fc.flipped=false; fc.again=[]; fc.known=0; fc.total=fc.deck.length;
+  fcRender();
+}
+function fcRender(){
+  if(fc.i>=fc.deck.length){
+    if(fc.again.length){fc.deck=shuffled(fc.again);fc.again=[];fc.i=0;fc.flipped=false;}
+    else{
+      $('fcWrap').innerHTML='<div class="fc-done"><h3>Deck complete 🎉</h3><p>You worked through all '+fc.total+' cards.</p><button class="btn primary" id="fcRestart">Start over (reshuffled)</button></div>';
+      $('fcRestart').addEventListener('click',fcStart); return;
+    }
+  }
+  const c=fc.deck[fc.i];
+  $('fcWrap').innerHTML=
+    '<div class="fc-meta"><span>card '+(fc.i+1)+' / '+fc.deck.length+(fc.again.length?' · '+fc.again.length+' to review':'')+'</span><span>'+fc.known+' known</span></div>'+
+    '<div class="fc-card" id="fcCard">'+
+    (fc.flipped
+      ?'<div class="fc-side-label">definition</div><div class="fc-back-text">'+esc(c.d)+'</div><div class="fc-hint">click card to flip back</div>'
+      :'<div class="fc-side-label">term</div><div class="fc-front-text">'+esc(c.t)+'</div><div class="fc-hint">click card to reveal the definition</div>')+
+    '</div>'+
+    '<div class="fc-actions">'+
+    (fc.flipped?'<button class="btn done-btn" id="fcKnow">✓ Know it</button><button class="btn" id="fcAgain">↻ Review again</button>':'<button class="btn" id="fcSkipShuffle">Shuffle deck</button>')+
+    '</div>';
+  $('fcCard').addEventListener('click',()=>{fc.flipped=!fc.flipped;fcRender();});
+  if(fc.flipped){
+    $('fcKnow').addEventListener('click',e=>{e.stopPropagation();fc.known++;fc.i++;fc.flipped=false;fcRender();});
+    $('fcAgain').addEventListener('click',e=>{e.stopPropagation();fc.again.push(fc.deck[fc.i]);fc.i++;fc.flipped=false;fcRender();});
+  } else {
+    $('fcSkipShuffle').addEventListener('click',fcStart);
+  }
+}
+
+/* ── Glossary ───────────────────────────────────────────────────── */
+function renderGlossary(filter){
+  const f=(filter||'').trim().toLowerCase();
+  const items=GLOSSARY.filter(g=>!f||g.t.toLowerCase().includes(f)||g.d.toLowerCase().includes(f))
+    .slice().sort((a,b)=>a.t.localeCompare(b.t));
+  if(!items.length){$('glList').innerHTML='<div class="gl-none">No terms match “'+esc(filter)+'”.</div>';return;}
+  let html='',letter='';
+  items.forEach(g=>{
+    const L=g.t[0].toUpperCase();
+    if(L!==letter){letter=L;html+='<div class="gl-letter">'+L+'</div>';}
+    html+='<div class="gl-item"><div class="gl-term">'+esc(g.t)+'</div><div class="gl-def">'+esc(g.d)+'</div></div>';
+  });
+  $('glList').innerHTML=html;
+}
+$('glSearch').addEventListener('input',e=>renderGlossary(e.target.value));
+
+/* ── Init ───────────────────────────────────────────────────────── */
+renderHdr(); renderChapList(); openChapter(0); initQuizTopics(); fcStart(); renderGlossary('');
+</script>
+</body>
+</html>
