@@ -11,7 +11,11 @@ build step. Your progress is saved locally (localStorage) on your own device.
 
 ## What's inside
 
-- **📖 Learn** — a 9-chapter structured course, from "what is VisionPlus?" to the
+Learning is gamified: every chapter, quiz answer and flashcard earns **XP**,
+levelling you up from *Card Trainee* to *VisionPlus Guru*, with 10 unlockable
+**achievement badges** (and confetti) along the way.
+
+- **📖 Learn** — a quest-map of 9 chapters, from "what is VisionPlus?" to the
   nightly batch cycle, with diagrams:
   1. What is VisionPlus?
   2. The big picture: module map (CMS, FAS, TRAMS, ITS, MBS, CDM, LTS)
@@ -22,9 +26,9 @@ build step. Your progress is saved locally (localStorage) on your own device.
   7. CDM & LTS — collections and letters
   8. MBS — the acquiring side
   9. The nightly batch & the account lifecycle
-- **✅ Quiz** — 45 multiple-choice questions with instant feedback and
-  explanations, per chapter or across all topics; best scores tracked.
-- **🃏 Flashcards** — 30 flip-cards for the key terms and acronyms, with
+- **🕹️ Quiz arcade** — 45 multiple-choice questions with instant feedback,
+  explanations, streak bonuses and 1–3 star ratings; best scores bank XP.
+- **🃏 Flashcards** — 30 3D flip-cards for the key terms and acronyms, with
   "know it / review again" piles.
 - **🔎 Glossary** — a searchable A–Z reference of 60+ VisionPlus and cards
   domain terms.

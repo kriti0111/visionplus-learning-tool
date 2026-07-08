@@ -3,50 +3,77 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>VisionPlus Learning Tool</title>
+<title>VisionPlus Quest — learn the card platform, level up</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27><text y=%27.9em%27 font-size=%2790%27>🏦</text></svg>">
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#F7F6F3;--bg2:#EFEFEA;--bg3:#E8E6E0;
+  --bg:#F7F6F3;--bg2:#EFEFEA;--bg3:#E8E6E0;--card:#FDFDFB;
   --text:#1A1917;--text2:#6B6A65;--text3:#A8A79F;
   --border:#D6D4CC;--border2:#E4E2DB;
   --red:#C0392B;--green:#2D7A4F;--blue:#1557B0;--amber:#9A6A00;
-  --radius:8px;--radius-lg:12px;
-  --sidebar-w:280px;
+  --purple:#6D4AC0;--gold:#C9930A;
+  --grad:linear-gradient(90deg,#2D7A4F,#1557B0);
+  --radius:10px;--radius-lg:14px;
+  --shadow:0 1px 3px rgba(26,25,23,0.06);
+  --shadow-lift:0 6px 18px rgba(26,25,23,0.12);
 }
 *{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
 body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;}
-.app{max-width:1060px;margin:0 auto;padding:2rem 1.5rem;}
-.header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:1.2rem;padding-bottom:1rem;border-bottom:1px solid var(--border);}
-.header h1{font-family:'DM Mono',monospace;font-size:18px;font-weight:500;letter-spacing:-0.02em;}
-.header h1 span{color:var(--text3);}
-.hdr-progress{font-size:12px;color:var(--text2);font-family:'DM Mono',monospace;}
+button{font-family:'DM Sans',sans-serif;}
+.app{max-width:1080px;margin:0 auto;padding:1.6rem 1.5rem 2rem;}
 
-/* Tabs */
-.tabs{display:flex;margin-bottom:1.6rem;border-bottom:1px solid var(--border);overflow-x:auto;}
-.tab{padding:8px 18px;font-size:13px;border:none;background:transparent;color:var(--text2);cursor:pointer;font-family:'DM Sans',sans-serif;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all 0.15s;white-space:nowrap;}
-.tab:hover{color:var(--text);}
-.tab.active{color:var(--text);border-bottom-color:var(--text);font-weight:500;}
-.tab-content{display:none;}.tab-content.active{display:block;}
+/* ── Header / HUD ── */
+.header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:1.1rem;padding:14px 18px;border:1px solid var(--border2);border-radius:var(--radius-lg);background:var(--card);box-shadow:var(--shadow);}
+.hdr-left h1{font-family:'DM Mono',monospace;font-size:19px;font-weight:500;letter-spacing:-0.02em;}
+.hdr-left h1 span{color:var(--text3);}
+.hdr-sub{font-size:11.5px;color:var(--text3);margin-top:2px;}
+.hud{display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+.level-chip{display:flex;align-items:center;gap:8px;padding:6px 14px 6px 8px;border:1px solid var(--border);border-radius:999px;background:var(--bg2);font-size:12.5px;font-weight:600;white-space:nowrap;}
+.level-chip .medal{font-size:18px;}
+.level-chip small{display:block;font-weight:400;color:var(--text2);font-size:10.5px;}
+.xp-wrap{min-width:190px;}
+.xp-label{display:flex;justify-content:space-between;font-size:10.5px;font-family:'DM Mono',monospace;color:var(--text2);margin-bottom:4px;}
+.xp-bar{height:8px;background:var(--bg3);border-radius:99px;overflow:hidden;}
+.xp-fill{height:100%;background:var(--grad);border-radius:99px;transition:width 0.6s cubic-bezier(.22,1,.36,1);}
 
-/* Learn layout */
-.learn-wrap{display:grid;grid-template-columns:var(--sidebar-w) 1fr;gap:1.8rem;align-items:start;}
-.chap-list{border:1px solid var(--border2);border-radius:var(--radius-lg);background:var(--bg);overflow:hidden;position:sticky;top:1rem;}
-.chap-item{display:flex;gap:10px;align-items:baseline;padding:11px 14px;cursor:pointer;border-bottom:1px solid var(--border2);border-left:3px solid transparent;transition:background 0.13s;}
-.chap-item:last-child{border-bottom:none;}
-.chap-item:hover{background:var(--bg2);}
-.chap-item.active{background:var(--bg2);border-left-color:var(--text);}
-.chap-num{font-family:'DM Mono',monospace;font-size:11px;color:var(--text3);flex-shrink:0;width:16px;}
-.chap-item.done .chap-num{color:var(--green);}
-.chap-title{font-size:13px;line-height:1.35;}
-.chap-check{margin-left:auto;font-size:12px;color:var(--green);flex-shrink:0;}
+/* ── Tabs ── */
+.tabs{display:flex;gap:6px;margin-bottom:1.5rem;overflow-x:auto;padding-bottom:2px;}
+.tab{padding:9px 16px;font-size:13px;border:1px solid transparent;background:transparent;color:var(--text2);cursor:pointer;border-radius:999px;transition:all 0.15s;white-space:nowrap;font-weight:500;}
+.tab:hover{background:var(--bg2);color:var(--text);}
+.tab.active{background:var(--text);color:var(--bg);border-color:var(--text);}
+.tab .tab-ico{margin-right:5px;}
+.tab-content{display:none;}
+.tab-content.active{display:block;animation:fadeUp 0.25s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+
+/* ── Learn: quest path ── */
+.learn-wrap{display:grid;grid-template-columns:300px 1fr;gap:1.8rem;align-items:start;}
+.quest{position:sticky;top:1rem;}
+.quest-title{font-size:11px;text-transform:uppercase;letter-spacing:0.12em;color:var(--text3);font-family:'DM Mono',monospace;margin:0 0 10px 4px;}
+.q-node{position:relative;display:flex;gap:12px;align-items:flex-start;padding:7px 10px 7px 6px;cursor:pointer;border-radius:var(--radius);transition:background 0.13s;}
+.q-node:hover{background:var(--bg2);}
+.q-node.active{background:var(--bg2);}
+.q-node:not(:last-child)::before{content:'';position:absolute;left:26px;top:46px;bottom:-8px;width:2px;background:var(--border);}
+.q-node.done:not(:last-child)::before{background:var(--green);}
+.q-dot{width:41px;height:41px;border-radius:50%;border:2px solid var(--border);background:var(--card);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;position:relative;z-index:1;transition:all 0.2s;box-shadow:var(--shadow);}
+.q-node.active .q-dot{border-color:var(--text);transform:scale(1.07);}
+.q-node.done .q-dot{border-color:var(--green);background:#EAF4EE;}
+.q-dot .tick{position:absolute;right:-3px;bottom:-3px;width:16px;height:16px;border-radius:50%;background:var(--green);color:#fff;font-size:10px;line-height:16px;text-align:center;font-weight:700;}
+.q-info{padding-top:2px;min-width:0;}
+.q-name{font-size:13px;font-weight:600;line-height:1.3;}
+.q-meta{font-size:10.5px;font-family:'DM Mono',monospace;color:var(--text3);margin-top:2px;}
+.q-meta .xp-chip{color:var(--purple);font-weight:500;}
+.q-node.done .q-meta .xp-chip{color:var(--green);}
+
+/* ── Lesson ── */
 .lesson{min-width:0;}
 .lesson-hdr{margin-bottom:1.2rem;}
 .lesson-kicker{font-size:11px;text-transform:uppercase;letter-spacing:0.1em;color:var(--text3);font-family:'DM Mono',monospace;margin-bottom:6px;}
-.lesson-hdr h2{font-size:24px;font-weight:600;letter-spacing:-0.02em;margin-bottom:6px;}
+.lesson-hdr h2{font-size:25px;font-weight:700;letter-spacing:-0.02em;margin-bottom:6px;}
 .lesson-blurb{font-size:14px;color:var(--text2);line-height:1.55;}
-.lesson-body{font-size:14.5px;line-height:1.7;color:var(--text);}
+.lesson-body{font-size:14.5px;line-height:1.7;}
 .lesson-body h3{font-size:16px;font-weight:600;margin:1.6em 0 0.5em;}
 .lesson-body p{margin:0.75em 0;}
 .lesson-body ul,.lesson-body ol{margin:0.75em 0 0.75em 1.4em;}
@@ -55,92 +82,148 @@ body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min
 .lesson-body code,.term{font-family:'DM Mono',monospace;font-size:0.92em;background:var(--bg3);padding:1px 5px;border-radius:4px;}
 .callout{border:1px solid var(--border);border-left:3px solid var(--blue);border-radius:var(--radius);background:var(--bg2);padding:12px 16px;margin:1.2em 0;font-size:13.5px;line-height:1.6;}
 .callout.warn{border-left-color:var(--amber);}
-.diagram{margin:1.4em 0;padding:1.2rem;border:1px solid var(--border2);border-radius:var(--radius-lg);background:#FDFDFB;overflow-x:auto;}
+.diagram{margin:1.4em 0;padding:1.2rem;border:1px solid var(--border2);border-radius:var(--radius-lg);background:var(--card);overflow-x:auto;box-shadow:var(--shadow);}
 .diagram svg{display:block;margin:0 auto;max-width:100%;height:auto;}
 .diagram-cap{text-align:center;font-size:12px;color:var(--text3);margin-top:10px;}
 .lesson-foot{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:2.2rem;padding-top:1.2rem;border-top:1px solid var(--border2);flex-wrap:wrap;}
-.btn{padding:8px 18px;font-size:13px;font-weight:500;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg);color:var(--text);cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.15s;}
-.btn:hover{background:var(--bg2);}
+.btn{padding:9px 20px;font-size:13px;font-weight:600;border:1px solid var(--border);border-radius:999px;background:var(--card);color:var(--text);cursor:pointer;transition:all 0.15s;}
+.btn:hover{background:var(--bg2);transform:translateY(-1px);box-shadow:var(--shadow);}
+.btn:active{transform:none;}
 .btn.primary{background:var(--text);color:var(--bg);border-color:var(--text);}
-.btn.primary:hover{opacity:0.85;}
-.btn.done-btn{color:var(--green);border-color:var(--green);}
-.btn:disabled{opacity:0.45;cursor:default;}
+.btn.primary:hover{opacity:0.88;}
+.btn.done-btn{color:var(--green);border-color:var(--green);background:#EAF4EE;}
+.btn:disabled{opacity:0.45;cursor:default;transform:none;box-shadow:none;}
 
-/* Quiz */
-.quiz-setup{max-width:560px;}
-.quiz-setup label{font-size:12px;color:var(--text2);display:block;margin-bottom:6px;}
-select{width:100%;padding:9px 12px;font-size:13px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;outline:none;margin-bottom:14px;}
-.quiz-card{max-width:640px;border:1px solid var(--border2);border-radius:var(--radius-lg);background:#FDFDFB;padding:1.6rem;margin-top:1rem;}
-.quiz-meta{font-size:11px;font-family:'DM Mono',monospace;color:var(--text3);margin-bottom:12px;display:flex;justify-content:space-between;}
-.quiz-q{font-size:16px;font-weight:500;line-height:1.5;margin-bottom:1.1rem;}
-.quiz-opt{display:block;width:100%;text-align:left;padding:11px 14px;margin-bottom:8px;font-size:14px;line-height:1.45;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg);cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.13s;}
-.quiz-opt:hover:not(:disabled){background:var(--bg2);border-color:var(--text3);}
-.quiz-opt.correct{border-color:var(--green);background:#EAF4EE;color:var(--green);font-weight:500;}
-.quiz-opt.wrong{border-color:var(--red);background:#FDF0EE;color:var(--red);}
+/* ── Quiz arcade ── */
+.quiz-setup{max-width:600px;border:1px solid var(--border2);border-radius:var(--radius-lg);background:var(--card);padding:1.5rem;box-shadow:var(--shadow);}
+.quiz-setup h3{font-size:17px;font-weight:700;margin-bottom:4px;}
+.quiz-setup .qs-sub{font-size:12.5px;color:var(--text2);margin-bottom:14px;}
+select{width:100%;padding:10px 12px;font-size:13px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;outline:none;margin-bottom:14px;}
+.quiz-card{max-width:660px;border:1px solid var(--border2);border-radius:var(--radius-lg);background:var(--card);padding:1.6rem;margin-top:1rem;box-shadow:var(--shadow);}
+.quiz-hud{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap;}
+.q-dots{display:flex;gap:5px;flex-wrap:wrap;}
+.q-dotp{width:9px;height:9px;border-radius:50%;background:var(--bg3);border:1px solid var(--border);}
+.q-dotp.hit{background:var(--green);border-color:var(--green);}
+.q-dotp.miss{background:var(--red);border-color:var(--red);}
+.q-dotp.now{background:var(--text);border-color:var(--text);transform:scale(1.25);}
+.quiz-stats{font-size:11.5px;font-family:'DM Mono',monospace;color:var(--text2);display:flex;gap:12px;align-items:center;}
+.streak{color:var(--amber);font-weight:600;animation:pop 0.3s ease;}
+.quiz-q{font-size:16.5px;font-weight:600;line-height:1.5;margin-bottom:1.1rem;}
+.quiz-opt{display:block;width:100%;text-align:left;padding:12px 15px;margin-bottom:8px;font-size:14px;line-height:1.45;border:1.5px solid var(--border);border-radius:var(--radius);background:var(--bg);cursor:pointer;transition:all 0.13s;}
+.quiz-opt:hover:not(:disabled){border-color:var(--text3);transform:translateX(3px);}
+.quiz-opt.correct{border-color:var(--green);background:#EAF4EE;color:var(--green);font-weight:600;animation:pop 0.3s ease;}
+.quiz-opt.wrong{border-color:var(--red);background:#FDF0EE;color:var(--red);animation:shake 0.35s ease;}
 .quiz-opt:disabled{cursor:default;}
-.quiz-why{font-size:13px;line-height:1.6;color:var(--text2);border-left:3px solid var(--border);padding:8px 14px;margin:12px 0;background:var(--bg2);border-radius:0 var(--radius) var(--radius) 0;display:none;}
-.quiz-why.show{display:block;}
-.quiz-result{text-align:center;padding:2rem 1rem;}
-.quiz-score{font-family:'DM Mono',monospace;font-size:40px;font-weight:500;margin-bottom:6px;}
+@keyframes pop{0%{transform:scale(0.96);}55%{transform:scale(1.03);}100%{transform:scale(1);}}
+@keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-5px);}55%{transform:translateX(5px);}80%{transform:translateX(-2px);}}
+.quiz-why{font-size:13px;line-height:1.6;color:var(--text2);border-left:3px solid var(--border);padding:9px 14px;margin:12px 0;background:var(--bg2);border-radius:0 var(--radius) var(--radius) 0;display:none;}
+.quiz-why.show{display:block;animation:fadeUp 0.25s ease;}
+.quiz-result{text-align:center;padding:1.6rem 1rem;}
+.stars{font-size:34px;letter-spacing:6px;margin-bottom:8px;}
+.stars .off{opacity:0.22;filter:grayscale(1);}
+.quiz-score{font-family:'DM Mono',monospace;font-size:44px;font-weight:500;margin-bottom:4px;}
 .quiz-score.good{color:var(--green);}.quiz-score.ok{color:var(--amber);}.quiz-score.bad{color:var(--red);}
-.quiz-verdict{font-size:14px;color:var(--text2);margin-bottom:1.4rem;}
+.quiz-verdict{font-size:14px;color:var(--text2);margin-bottom:6px;}
+.quiz-xp{font-size:13px;font-family:'DM Mono',monospace;color:var(--purple);margin-bottom:1.3rem;}
 
-/* Flashcards */
+/* ── Flashcards 3D ── */
 .fc-wrap{max-width:560px;margin:0 auto;text-align:center;}
-.fc-meta{font-size:12px;font-family:'DM Mono',monospace;color:var(--text3);margin-bottom:14px;display:flex;justify-content:space-between;}
-.fc-card{border:1px solid var(--border);border-radius:var(--radius-lg);background:#FDFDFB;min-height:230px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,0.04);transition:box-shadow 0.15s;}
-.fc-card:hover{box-shadow:0 3px 10px rgba(0,0,0,0.07);}
+.fc-progress{height:6px;background:var(--bg3);border-radius:99px;overflow:hidden;margin-bottom:8px;}
+.fc-progress-fill{height:100%;background:var(--grad);transition:width 0.3s;}
+.fc-meta{font-size:11.5px;font-family:'DM Mono',monospace;color:var(--text3);margin-bottom:14px;display:flex;justify-content:space-between;}
+.fc-scene{perspective:1100px;}
+.fc-card3{position:relative;width:100%;min-height:250px;cursor:pointer;transform-style:preserve-3d;transition:transform 0.55s cubic-bezier(.22,1,.36,1);}
+.fc-card3.flipped{transform:rotateY(180deg);}
+.fc-face{position:absolute;inset:0;backface-visibility:hidden;border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem;box-shadow:var(--shadow);}
+.fc-face.back{transform:rotateY(180deg);background:linear-gradient(180deg,var(--card),var(--bg2));}
 .fc-side-label{font-size:10px;text-transform:uppercase;letter-spacing:0.12em;color:var(--text3);font-family:'DM Mono',monospace;margin-bottom:14px;}
-.fc-front-text{font-family:'DM Mono',monospace;font-size:26px;font-weight:500;letter-spacing:-0.01em;}
-.fc-back-text{font-size:15px;line-height:1.65;color:var(--text);max-width:430px;}
+.fc-front-text{font-family:'DM Mono',monospace;font-size:27px;font-weight:500;}
+.fc-back-text{font-size:15px;line-height:1.65;max-width:430px;}
 .fc-hint{font-size:11px;color:var(--text3);margin-top:16px;}
-.fc-actions{display:flex;gap:10px;justify-content:center;margin-top:1.2rem;}
+.fc-actions{display:flex;gap:10px;justify-content:center;margin-top:1.2rem;min-height:40px;}
 .fc-done{padding:2.5rem 1rem;}
-.fc-done h3{font-size:18px;margin-bottom:8px;}
+.fc-done h3{font-size:19px;margin-bottom:8px;}
 .fc-done p{font-size:13px;color:var(--text2);margin-bottom:1.2rem;}
 
-/* Glossary */
-.gl-search{width:100%;max-width:420px;padding:10px 14px;font-size:14px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;outline:none;margin-bottom:1.4rem;}
-.gl-search:focus{border-color:var(--text3);}
+/* ── Glossary ── */
+.gl-search{width:100%;max-width:440px;padding:11px 16px;font-size:14px;border:1.5px solid var(--border);border-radius:999px;background:var(--card);color:var(--text);font-family:'DM Sans',sans-serif;outline:none;margin-bottom:1.4rem;transition:border-color 0.15s;}
+.gl-search:focus{border-color:var(--text2);}
+.gl-count{font-size:11.5px;color:var(--text3);font-family:'DM Mono',monospace;margin:0 0 8px 4px;}
 .gl-letter{font-family:'DM Mono',monospace;font-size:12px;color:var(--text3);margin:1.4rem 0 0.5rem;padding-bottom:4px;border-bottom:1px solid var(--border2);}
-.gl-item{display:grid;grid-template-columns:190px 1fr;gap:14px;padding:10px 0;border-bottom:1px solid var(--border2);font-size:13.5px;line-height:1.55;}
+.gl-item{display:grid;grid-template-columns:190px 1fr;gap:14px;padding:11px 8px;border-radius:var(--radius);font-size:13.5px;line-height:1.55;transition:background 0.12s;}
+.gl-item:hover{background:var(--bg2);}
 .gl-term{font-family:'DM Mono',monospace;font-weight:500;font-size:13px;}
 .gl-def{color:var(--text2);}
 .gl-none{color:var(--text3);font-size:13px;padding:1.5rem 0;}
 
+/* ── Badges ── */
+.badge-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;}
+.badge-card{border:1px solid var(--border2);border-radius:var(--radius-lg);background:var(--card);padding:1.1rem 1.2rem;display:flex;gap:14px;align-items:center;box-shadow:var(--shadow);transition:transform 0.15s,box-shadow 0.15s;}
+.badge-card.on:hover{transform:translateY(-2px);box-shadow:var(--shadow-lift);}
+.badge-card .b-ico{font-size:30px;width:48px;height:48px;border-radius:50%;background:var(--bg2);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.badge-card.on .b-ico{background:linear-gradient(135deg,#F6F0E0,#EAF4EE);box-shadow:inset 0 0 0 2px var(--gold);}
+.badge-card.off{opacity:0.55;}
+.badge-card.off .b-ico{filter:grayscale(1);}
+.b-name{font-size:13.5px;font-weight:700;}
+.b-desc{font-size:11.5px;color:var(--text2);line-height:1.45;margin-top:2px;}
+.b-state{font-size:10px;font-family:'DM Mono',monospace;color:var(--text3);margin-top:4px;text-transform:uppercase;letter-spacing:0.08em;}
+.badge-card.on .b-state{color:var(--green);}
+
+/* ── Toasts & confetti ── */
+#toasts{position:fixed;right:18px;bottom:18px;display:flex;flex-direction:column;gap:8px;z-index:900;}
+.toast{background:var(--text);color:var(--bg);padding:11px 18px;border-radius:var(--radius);font-size:13px;font-weight:600;box-shadow:var(--shadow-lift);animation:toastIn 0.3s cubic-bezier(.22,1,.36,1);max-width:320px;}
+.toast.xp{background:var(--purple);}
+.toast.badge{background:var(--gold);color:#1A1917;}
+@keyframes toastIn{from{opacity:0;transform:translateY(14px) scale(0.97);}to{opacity:1;transform:none;}}
+.toast.out{opacity:0;transform:translateY(8px);transition:all 0.3s;}
+.confetti-bit{position:fixed;top:-14px;width:9px;height:14px;z-index:950;pointer-events:none;animation:fall linear forwards;}
+@keyframes fall{to{transform:translateY(105vh) rotate(680deg);opacity:0.7;}}
+
 .footer-note{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--border2);font-size:11.5px;color:var(--text3);line-height:1.6;}
 
-@media(max-width:760px){
+@media(max-width:780px){
   .learn-wrap{grid-template-columns:1fr;}
-  .chap-list{position:static;}
+  .quest{position:static;}
   .gl-item{grid-template-columns:1fr;gap:2px;}
+  .xp-wrap{min-width:150px;flex:1;}
 }
 </style>
 </head>
 <body>
 <div class="app">
   <div class="header">
-    <h1>VisionPlus <span>/ learning tool</span></h1>
-    <div class="hdr-progress" id="hdrProgress"></div>
+    <div class="hdr-left">
+      <h1>VisionPlus <span>/ quest</span></h1>
+      <div class="hdr-sub">Learn the card platform. Earn XP. Level up.</div>
+    </div>
+    <div class="hud">
+      <div class="level-chip"><span class="medal" id="lvlMedal">🎖️</span><span><span id="lvlName">Level 1</span><small id="lvlTitle">Card Trainee</small></span></div>
+      <div class="xp-wrap">
+        <div class="xp-label"><span id="xpNow">0 XP</span><span id="xpNext"></span></div>
+        <div class="xp-bar"><div class="xp-fill" id="xpFill" style="width:0%"></div></div>
+      </div>
+    </div>
   </div>
 
   <div class="tabs">
-    <button class="tab active" data-tab="learn">Learn</button>
-    <button class="tab" data-tab="quiz">Quiz</button>
-    <button class="tab" data-tab="cards">Flashcards</button>
-    <button class="tab" data-tab="glossary">Glossary</button>
+    <button class="tab active" data-tab="learn"><span class="tab-ico">📖</span>Learn</button>
+    <button class="tab" data-tab="quiz"><span class="tab-ico">🕹️</span>Quiz arcade</button>
+    <button class="tab" data-tab="cards"><span class="tab-ico">🃏</span>Flashcards</button>
+    <button class="tab" data-tab="glossary"><span class="tab-ico">🔎</span>Glossary</button>
+    <button class="tab" data-tab="badges"><span class="tab-ico">🏅</span>Badges<span id="badgeCount"></span></button>
   </div>
 
   <div class="tab-content active" id="tab-learn">
     <div class="learn-wrap">
-      <div class="chap-list" id="chapList"></div>
+      <div class="quest"><div class="quest-title">Quest map</div><div id="chapList"></div></div>
       <div class="lesson" id="lessonPane"></div>
     </div>
   </div>
 
   <div class="tab-content" id="tab-quiz">
     <div class="quiz-setup" id="quizSetup">
-      <label for="quizTopic">Choose a topic to test yourself on</label>
+      <h3>🕹️ Quiz arcade</h3>
+      <div class="qs-sub">+10 XP per correct answer · streaks of 3+ earn a 🔥 bonus · beat your best to bank the XP</div>
       <select id="quizTopic"></select>
       <button class="btn primary" id="quizStart">Start quiz</button>
     </div>
@@ -153,7 +236,12 @@ select{width:100%;padding:9px 12px;font-size:13px;border:1px solid var(--border)
 
   <div class="tab-content" id="tab-glossary">
     <input class="gl-search" id="glSearch" type="text" placeholder="Search terms… (e.g. TRAMS, open-to-buy, Logo)">
+    <div class="gl-count" id="glCount"></div>
     <div id="glList"></div>
+  </div>
+
+  <div class="tab-content" id="tab-badges">
+    <div class="badge-grid" id="badgeGrid"></div>
   </div>
 
   <div class="footer-note">
@@ -162,6 +250,7 @@ select{width:100%;padding:9px 12px;font-size:13px;border:1px solid var(--border)
     bank and version — always defer to your organisation's own configuration. Progress is stored only in your browser (localStorage).
   </div>
 </div>
+<div id="toasts"></div>
 
 <script>
 /* ── Course content ─────────────────────────────────────────────── */
@@ -618,17 +707,106 @@ const GLOSSARY = [
 /* ── State ──────────────────────────────────────────────────────── */
 const LS_KEY='vplus-progress-v1';
 let P; try{P=JSON.parse(localStorage.getItem(LS_KEY))||{}}catch(e){P={}}
-P.done=P.done||{}; P.best=P.best||{};
-function save(){localStorage.setItem(LS_KEY,JSON.stringify(P)); renderHdr(); renderChapList();}
+P.done=P.done||{}; P.best=P.best||{}; P.quizXP=P.quizXP||{}; P.badges=P.badges||{};
+P.fcKnown=P.fcKnown||0; P.maxStreak=P.maxStreak||0; P.decksCleared=P.decksCleared||0;
 const $=id=>document.getElementById(id);
-const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const CH_ICONS=['🏦','🗺️','🏗️','💳','⚡','🔁','📞','🏪','🌙'];
 
-/* ── Header progress ────────────────────────────────────────────── */
+/* ── XP & levels ────────────────────────────────────────────────── */
+const LEVELS=[
+  {xp:0,   title:'Card Trainee',      medal:'🎖️'},
+  {xp:150, title:'Junior Analyst',    medal:'🥉'},
+  {xp:400, title:'Operations Analyst',medal:'🥈'},
+  {xp:800, title:'Business Analyst',  medal:'🥇'},
+  {xp:1300,title:'Module SME',        medal:'🏆'},
+  {xp:2000,title:'VisionPlus Guru',   medal:'👑'}
+];
+function calcXP(){
+  let xp=Object.keys(P.done).length*100;
+  for(const t in P.quizXP) xp+=P.quizXP[t];
+  xp+=Math.min(P.fcKnown*2,200);
+  xp+=Object.keys(P.badges).length*25;
+  return xp;
+}
+function levelFor(xp){let l=0;LEVELS.forEach((L,i)=>{if(xp>=L.xp)l=i;});return l;}
+
+/* ── Badges ─────────────────────────────────────────────────────── */
+const BADGES=[
+  {id:'first',   ico:'🚀', name:'First Steps',    desc:'Complete chapter 1.',                        check:()=>P.done.ch1},
+  {id:'book5',   ico:'📚', name:'Bookworm',       desc:'Complete 5 chapters.',                       check:()=>Object.keys(P.done).length>=5},
+  {id:'grad',    ico:'🎓', name:'Course Complete',desc:'Complete all 9 chapters.',                   check:()=>Object.keys(P.done).length>=CHAPTERS.length},
+  {id:'quiz1',   ico:'✅', name:'First Quiz',     desc:'Finish any quiz.',                           check:()=>Object.keys(P.best).length>=1},
+  {id:'perfect', ico:'💯', name:'Perfectionist',  desc:'Score 100% on any chapter quiz.',            check:()=>Object.entries(P.best).some(([t,s])=>t!=='all'&&s===100)},
+  {id:'master',  ico:'🏆', name:'Grand Master',   desc:'Score 80%+ on the all-topics quiz.',         check:()=>(P.best.all||0)>=80},
+  {id:'fire',    ico:'🔥', name:'On Fire',        desc:'Get 5 correct answers in a row in one quiz.',check:()=>P.maxStreak>=5},
+  {id:'shark',   ico:'🃏', name:'Card Shark',     desc:'Clear the whole flashcard deck.',            check:()=>P.decksCleared>=1},
+  {id:'memory',  ico:'🧠', name:'Memory Bank',    desc:'Mark 30 flashcards as known (lifetime).',    check:()=>P.fcKnown>=30},
+  {id:'quick',   ico:'⚡', name:'Quick Learner',  desc:'Complete a chapter AND score 80%+ on its quiz.',check:()=>CHAPTERS.some(c=>P.done[c.id]&&(P.best[c.id]||0)>=80)}
+];
+function checkBadges(){
+  BADGES.forEach(b=>{
+    if(!P.badges[b.id]&&b.check()){
+      P.badges[b.id]=1;
+      localStorage.setItem(LS_KEY,JSON.stringify(P));
+      toast(b.ico+' Badge earned: '+b.name+'!','badge');
+      confetti(28);
+    }
+  });
+}
+function renderBadges(){
+  $('badgeGrid').innerHTML=BADGES.map(b=>{
+    const on=!!P.badges[b.id];
+    return '<div class="badge-card '+(on?'on':'off')+'"><div class="b-ico">'+(on?b.ico:'🔒')+'</div><div>'+
+      '<div class="b-name">'+b.name+'</div><div class="b-desc">'+b.desc+'</div>'+
+      '<div class="b-state">'+(on?'Unlocked · +25 XP':'Locked')+'</div></div></div>';
+  }).join('');
+  const n=Object.keys(P.badges).length;
+  $('badgeCount').textContent=n?' '+n+'/'+BADGES.length:'';
+}
+
+/* ── Save + HUD ─────────────────────────────────────────────────── */
+let lastLevel=null;
+function save(){
+  localStorage.setItem(LS_KEY,JSON.stringify(P));
+  checkBadges();
+  localStorage.setItem(LS_KEY,JSON.stringify(P));
+  renderHdr(); renderChapList(); renderBadges();
+}
 function renderHdr(){
-  const done=Object.keys(P.done).length, total=CHAPTERS.length;
-  const scores=Object.values(P.best);
-  const best=scores.length?Math.max(...scores):null;
-  $('hdrProgress').textContent = done+'/'+total+' chapters'+(best!==null?' · best quiz '+best+'%':'');
+  const xp=calcXP(), li=levelFor(xp), L=LEVELS[li], next=LEVELS[li+1];
+  $('lvlMedal').textContent=L.medal;
+  $('lvlName').textContent='Level '+(li+1);
+  $('lvlTitle').textContent=L.title;
+  $('xpNow').textContent=xp+' XP';
+  $('xpNext').textContent=next?(next.xp-xp)+' to Lv '+(li+2):'MAX';
+  const base=L.xp, span=next?next.xp-base:1;
+  $('xpFill').style.width=(next?Math.min(100,Math.round(100*(xp-base)/span)):100)+'%';
+  if(lastLevel!==null&&li>lastLevel){toast(L.medal+' Level up! You are now a '+L.title,'xp');confetti(40);}
+  lastLevel=li;
+}
+
+/* ── Toasts & confetti ──────────────────────────────────────────── */
+function toast(msg,cls){
+  const t=document.createElement('div');
+  t.className='toast'+(cls?' '+cls:'');
+  t.textContent=msg;
+  $('toasts').appendChild(t);
+  setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),350);},2600);
+}
+const CONF_COLORS=['#2D7A4F','#1557B0','#C9930A','#6D4AC0','#C0392B'];
+function confetti(n){
+  for(let i=0;i<n;i++){
+    const c=document.createElement('div');
+    c.className='confetti-bit';
+    c.style.left=Math.random()*100+'vw';
+    c.style.background=CONF_COLORS[i%CONF_COLORS.length];
+    c.style.animationDuration=(1.6+Math.random()*1.4)+'s';
+    c.style.animationDelay=(Math.random()*0.4)+'s';
+    c.style.transform='rotate('+Math.random()*360+'deg)';
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),3600);
+  }
 }
 
 /* ── Tabs ───────────────────────────────────────────────────────── */
@@ -637,76 +815,100 @@ document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
   document.querySelectorAll('.tab-content').forEach(x=>x.classList.toggle('active',x.id==='tab-'+b.dataset.tab));
 }));
 
-/* ── Learn ──────────────────────────────────────────────────────── */
+/* ── Learn: quest map ───────────────────────────────────────────── */
 let curCh=0;
 function renderChapList(){
-  $('chapList').innerHTML=CHAPTERS.map((c,i)=>
-    '<div class="chap-item'+(i===curCh?' active':'')+(P.done[c.id]?' done':'')+'" data-i="'+i+'">'+
-    '<span class="chap-num">'+c.num+'</span><span class="chap-title">'+c.title+'</span>'+
-    (P.done[c.id]?'<span class="chap-check">✓</span>':'')+'</div>').join('');
-  document.querySelectorAll('.chap-item').forEach(el=>el.addEventListener('click',()=>{openChapter(+el.dataset.i);}));
+  $('chapList').innerHTML=CHAPTERS.map((c,i)=>{
+    const done=!!P.done[c.id];
+    return '<div class="q-node'+(i===curCh?' active':'')+(done?' done':'')+'" data-i="'+i+'">'+
+      '<div class="q-dot">'+CH_ICONS[i]+(done?'<span class="tick">✓</span>':'')+'</div>'+
+      '<div class="q-info"><div class="q-name">'+c.num+'. '+c.title+'</div>'+
+      '<div class="q-meta"><span class="xp-chip">'+(done?'+100 XP earned':'+100 XP')+'</span>'+
+      (P.best[c.id]!==undefined?' · quiz best '+P.best[c.id]+'%':'')+'</div></div></div>';
+  }).join('');
+  document.querySelectorAll('.q-node').forEach(el=>el.addEventListener('click',()=>openChapter(+el.dataset.i)));
 }
 function openChapter(i){
   curCh=i; const c=CHAPTERS[i]; const isDone=!!P.done[c.id]; const last=i===CHAPTERS.length-1;
   $('lessonPane').innerHTML=
-    '<div class="lesson-hdr"><div class="lesson-kicker">Chapter '+c.num+' of '+CHAPTERS.length+'</div>'+
+    '<div class="lesson-hdr"><div class="lesson-kicker">Chapter '+c.num+' of '+CHAPTERS.length+' · '+CH_ICONS[i]+'</div>'+
     '<h2>'+c.title+'</h2><div class="lesson-blurb">'+c.blurb+'</div></div>'+
     '<div class="lesson-body">'+c.body+'</div>'+
     '<div class="lesson-foot">'+
-    '<button class="btn '+(isDone?'done-btn':'primary')+'" id="markDone">'+(isDone?'✓ Completed — tap to unmark':'Mark chapter complete')+'</button>'+
+    '<button class="btn '+(isDone?'done-btn':'primary')+'" id="markDone">'+(isDone?'✓ Completed — tap to unmark':'Complete chapter · +100 XP')+'</button>'+
     (last?'':'<button class="btn" id="nextCh">Next chapter →</button>')+
     '</div>';
   renderChapList();
-  $('markDone').addEventListener('click',()=>{ if(P.done[c.id]) delete P.done[c.id]; else P.done[c.id]=true; save(); openChapter(i); });
-  const n=$('nextCh'); if(n) n.addEventListener('click',()=>{openChapter(i+1); window.scrollTo({top:0,behavior:'smooth'});});
+  $('markDone').addEventListener('click',()=>{
+    if(P.done[c.id]){delete P.done[c.id];}
+    else{P.done[c.id]=true;toast('📖 +100 XP — chapter complete!','xp');confetti(18);}
+    save(); openChapter(i);
+  });
+  const n=$('nextCh'); if(n) n.addEventListener('click',()=>{openChapter(i+1);window.scrollTo({top:0,behavior:'smooth'});});
   window.scrollTo({top:0});
 }
 
-/* ── Quiz ───────────────────────────────────────────────────────── */
-let quiz={qs:[],i:0,score:0,topic:null};
+/* ── Quiz arcade ────────────────────────────────────────────────── */
+let quiz={qs:[],i:0,score:0,topic:null,streak:0,runXP:0,marks:[]};
 function shuffled(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function initQuizTopics(){
-  $('quizTopic').innerHTML='<option value="all">All topics ('+Object.values(QUIZ).reduce((n,a)=>n+a.length,0)+' questions)</option>'+
-    CHAPTERS.map(c=>'<option value="'+c.id+'">Ch '+c.num+' — '+c.title+' ('+QUIZ[c.id].length+')</option>').join('');
+  $('quizTopic').innerHTML='<option value="all">🏁 All topics ('+Object.values(QUIZ).reduce((n,a)=>n+a.length,0)+' questions)</option>'+
+    CHAPTERS.map((c,i)=>'<option value="'+c.id+'">'+CH_ICONS[i]+' Ch '+c.num+' — '+c.title+' ('+QUIZ[c.id].length+')</option>').join('');
 }
 $('quizStart').addEventListener('click',()=>{
   const t=$('quizTopic').value;
   const pool=t==='all'?Object.entries(QUIZ).flatMap(([cid,qs])=>qs.map(q=>({...q,cid}))):QUIZ[t].map(q=>({...q,cid:t}));
-  quiz={qs:shuffled(pool),i:0,score:0,topic:t};
+  quiz={qs:shuffled(pool),i:0,score:0,topic:t,streak:0,runXP:0,marks:[]};
   renderQuizQ();
 });
+function quizHud(){
+  return '<div class="quiz-hud"><div class="q-dots">'+
+    quiz.qs.map((_,k)=>'<span class="q-dotp '+(k===quiz.i?'now':(quiz.marks[k]===true?'hit':quiz.marks[k]===false?'miss':''))+'"></span>').join('')+
+    '</div><div class="quiz-stats"><span>+'+quiz.runXP+' XP</span>'+
+    (quiz.streak>=3?'<span class="streak">🔥 streak ×'+quiz.streak+'</span>':'')+'</div></div>';
+}
 function renderQuizQ(){
   const q=quiz.qs[quiz.i];
-  const bestKey=quiz.topic, prevBest=P.best[bestKey];
   $('quizArea').innerHTML=
-    '<div class="quiz-card"><div class="quiz-meta"><span>Question '+(quiz.i+1)+' / '+quiz.qs.length+'</span>'+
-    '<span>score '+quiz.score+(prevBest!==undefined?' · best '+prevBest+'%':'')+'</span></div>'+
+    '<div class="quiz-card">'+quizHud()+
     '<div class="quiz-q">'+esc(q.q)+'</div>'+
     q.opts.map((o,j)=>'<button class="quiz-opt" data-j="'+j+'">'+esc(o)+'</button>').join('')+
     '<div class="quiz-why" id="quizWhy"></div>'+
-    '<div style="text-align:right;margin-top:6px;"><button class="btn primary" id="quizNext" style="display:none;">'+(quiz.i+1<quiz.qs.length?'Next question →':'See result')+'</button></div></div>';
+    '<div style="text-align:right;margin-top:6px;"><button class="btn primary" id="quizNext" style="display:none;">'+(quiz.i+1<quiz.qs.length?'Next →':'See result')+'</button></div></div>';
   document.querySelectorAll('.quiz-opt').forEach(b=>b.addEventListener('click',()=>{
-    const j=+b.dataset.j;
-    document.querySelectorAll('.quiz-opt').forEach((x,k)=>{x.disabled=true; if(k===q.a)x.classList.add('correct'); else if(k===j)x.classList.add('wrong');});
-    if(j===q.a)quiz.score++;
-    const w=$('quizWhy'); w.textContent=(j===q.a?'Correct. ':'Not quite. ')+q.why; w.classList.add('show');
+    const j=+b.dataset.j, right=j===q.a;
+    document.querySelectorAll('.quiz-opt').forEach((x,k)=>{x.disabled=true;if(k===q.a)x.classList.add('correct');else if(k===j)x.classList.add('wrong');});
+    quiz.marks[quiz.i]=right;
+    if(right){
+      quiz.score++; quiz.streak++;
+      if(quiz.streak>P.maxStreak){P.maxStreak=quiz.streak;}
+      quiz.runXP+=10+(quiz.streak>=3?5:0);
+    } else quiz.streak=0;
+    const w=$('quizWhy'); w.textContent=(right?'Correct! ':'Not quite. ')+q.why; w.classList.add('show');
     $('quizNext').style.display='inline-block';
-    document.querySelector('.quiz-meta span:last-child').textContent='score '+quiz.score+(prevBest!==undefined?' · best '+prevBest+'%':'');
+    document.querySelector('.quiz-hud').outerHTML=quizHud();
   }));
-  $('quizNext').addEventListener('click',()=>{ quiz.i++; if(quiz.i<quiz.qs.length)renderQuizQ(); else renderQuizResult(); });
+  $('quizNext').addEventListener('click',()=>{quiz.i++; if(quiz.i<quiz.qs.length)renderQuizQ(); else renderQuizResult();});
 }
 function renderQuizResult(){
   const pct=Math.round(100*quiz.score/quiz.qs.length);
-  const prev=P.best[quiz.topic];
-  if(prev===undefined||pct>prev){P.best[quiz.topic]=pct; save();}
+  const prevBest=P.best[quiz.topic], prevXP=P.quizXP[quiz.topic]||0;
+  if(prevBest===undefined||pct>prevBest)P.best[quiz.topic]=pct;
+  const banked=Math.max(prevXP,quiz.runXP), gained=banked-prevXP;
+  P.quizXP[quiz.topic]=banked;
+  save();
+  const stars=pct>=90?3:pct>=70?2:pct>=50?1:0;
   const cls=pct>=80?'good':pct>=50?'ok':'bad';
-  const verdict=pct>=80?'Strong — you know this material.':pct>=50?'Getting there — reread the chapter and retry.':'Early days — work through the chapter again, then come back.';
+  const verdict=pct>=90?'Outstanding — module mastered!':pct>=70?'Strong — nearly there.':pct>=50?'Getting there — reread the chapter and retry.':'Early days — work through the chapter again, then come back.';
+  if(pct>=80)confetti(30);
   $('quizArea').innerHTML='<div class="quiz-card"><div class="quiz-result">'+
+    '<div class="stars">'+'⭐'.repeat(stars)+'<span class="off">'+'⭐'.repeat(3-stars)+'</span></div>'+
     '<div class="quiz-score '+cls+'">'+pct+'%</div>'+
-    '<div class="quiz-verdict">'+quiz.score+' of '+quiz.qs.length+' correct. '+verdict+(prev!==undefined&&pct>prev?' New personal best.':'')+'</div>'+
-    '<button class="btn primary" id="quizAgain">Try again</button> <button class="btn" id="quizOther">Choose another topic</button>'+
+    '<div class="quiz-verdict">'+quiz.score+' of '+quiz.qs.length+' correct. '+verdict+'</div>'+
+    '<div class="quiz-xp">'+(gained>0?'+'+gained+' XP banked!':'Run XP: '+quiz.runXP+' (best already banked: '+banked+')')+'</div>'+
+    '<button class="btn primary" id="quizAgain">Play again</button> <button class="btn" id="quizOther">Choose another topic</button>'+
     '</div></div>';
-  $('quizAgain').addEventListener('click',()=>{quiz.qs=shuffled(quiz.qs);quiz.i=0;quiz.score=0;renderQuizQ();});
+  $('quizAgain').addEventListener('click',()=>{quiz.qs=shuffled(quiz.qs);quiz.i=0;quiz.score=0;quiz.streak=0;quiz.runXP=0;quiz.marks=[];renderQuizQ();});
   $('quizOther').addEventListener('click',()=>{$('quizArea').innerHTML='';window.scrollTo({top:0});});
 }
 
@@ -720,28 +922,35 @@ function fcRender(){
   if(fc.i>=fc.deck.length){
     if(fc.again.length){fc.deck=shuffled(fc.again);fc.again=[];fc.i=0;fc.flipped=false;}
     else{
-      $('fcWrap').innerHTML='<div class="fc-done"><h3>Deck complete 🎉</h3><p>You worked through all '+fc.total+' cards.</p><button class="btn primary" id="fcRestart">Start over (reshuffled)</button></div>';
+      P.decksCleared++; save(); confetti(36);
+      $('fcWrap').innerHTML='<div class="fc-done"><h3>🎉 Deck cleared!</h3><p>You worked through all '+fc.total+' cards. Every "know it" earns +2 XP toward Memory Bank.</p><button class="btn primary" id="fcRestart">Start over (reshuffled)</button></div>';
       $('fcRestart').addEventListener('click',fcStart); return;
     }
   }
-  const c=fc.deck[fc.i];
+  const c=fc.deck[fc.i], donePct=Math.round(100*(fc.known+fc.again.length)/fc.total);
   $('fcWrap').innerHTML=
-    '<div class="fc-meta"><span>card '+(fc.i+1)+' / '+fc.deck.length+(fc.again.length?' · '+fc.again.length+' to review':'')+'</span><span>'+fc.known+' known</span></div>'+
-    '<div class="fc-card" id="fcCard">'+
-    (fc.flipped
-      ?'<div class="fc-side-label">definition</div><div class="fc-back-text">'+esc(c.d)+'</div><div class="fc-hint">click card to flip back</div>'
-      :'<div class="fc-side-label">term</div><div class="fc-front-text">'+esc(c.t)+'</div><div class="fc-hint">click card to reveal the definition</div>')+
-    '</div>'+
-    '<div class="fc-actions">'+
-    (fc.flipped?'<button class="btn done-btn" id="fcKnow">✓ Know it</button><button class="btn" id="fcAgain">↻ Review again</button>':'<button class="btn" id="fcSkipShuffle">Shuffle deck</button>')+
+    '<div class="fc-progress"><div class="fc-progress-fill" style="width:'+donePct+'%"></div></div>'+
+    '<div class="fc-meta"><span>card '+(fc.i+1)+' / '+fc.deck.length+(fc.again.length?' · '+fc.again.length+' to review':'')+'</span><span>'+fc.known+' known ✓</span></div>'+
+    '<div class="fc-scene"><div class="fc-card3'+(fc.flipped?' flipped':'')+'" id="fcCard">'+
+    '<div class="fc-face"><div class="fc-side-label">term</div><div class="fc-front-text">'+esc(c.t)+'</div><div class="fc-hint">click card to reveal the definition</div></div>'+
+    '<div class="fc-face back"><div class="fc-side-label">definition</div><div class="fc-back-text">'+esc(c.d)+'</div><div class="fc-hint">click card to flip back</div></div>'+
+    '</div></div>'+
+    '<div class="fc-actions" id="fcActions">'+
+    (fc.flipped?'<button class="btn done-btn" id="fcKnow">✓ Know it · +2 XP</button><button class="btn" id="fcAgain">↻ Review again</button>':'<button class="btn" id="fcShuffle">Shuffle deck</button>')+
     '</div>';
-  $('fcCard').addEventListener('click',()=>{fc.flipped=!fc.flipped;fcRender();});
-  if(fc.flipped){
-    $('fcKnow').addEventListener('click',e=>{e.stopPropagation();fc.known++;fc.i++;fc.flipped=false;fcRender();});
-    $('fcAgain').addEventListener('click',e=>{e.stopPropagation();fc.again.push(fc.deck[fc.i]);fc.i++;fc.flipped=false;fcRender();});
-  } else {
-    $('fcSkipShuffle').addEventListener('click',fcStart);
-  }
+  $('fcCard').addEventListener('click',()=>{
+    fc.flipped=!fc.flipped;
+    $('fcCard').classList.toggle('flipped',fc.flipped);
+    $('fcActions').innerHTML=fc.flipped?'<button class="btn done-btn" id="fcKnow">✓ Know it · +2 XP</button><button class="btn" id="fcAgain">↻ Review again</button>':'<button class="btn" id="fcShuffle">Shuffle deck</button>';
+    bindFc();
+  });
+  bindFc();
+}
+function bindFc(){
+  const k=$('fcKnow'),a=$('fcAgain'),s=$('fcShuffle');
+  if(k)k.addEventListener('click',e=>{e.stopPropagation();fc.known++;P.fcKnown++;save();fc.i++;fc.flipped=false;fcRender();});
+  if(a)a.addEventListener('click',e=>{e.stopPropagation();fc.again.push(fc.deck[fc.i]);fc.i++;fc.flipped=false;fcRender();});
+  if(s)s.addEventListener('click',fcStart);
 }
 
 /* ── Glossary ───────────────────────────────────────────────────── */
@@ -749,6 +958,7 @@ function renderGlossary(filter){
   const f=(filter||'').trim().toLowerCase();
   const items=GLOSSARY.filter(g=>!f||g.t.toLowerCase().includes(f)||g.d.toLowerCase().includes(f))
     .slice().sort((a,b)=>a.t.localeCompare(b.t));
+  $('glCount').textContent=items.length+' of '+GLOSSARY.length+' terms';
   if(!items.length){$('glList').innerHTML='<div class="gl-none">No terms match “'+esc(filter)+'”.</div>';return;}
   let html='',letter='';
   items.forEach(g=>{
@@ -761,7 +971,7 @@ function renderGlossary(filter){
 $('glSearch').addEventListener('input',e=>renderGlossary(e.target.value));
 
 /* ── Init ───────────────────────────────────────────────────────── */
-renderHdr(); renderChapList(); openChapter(0); initQuizTopics(); fcStart(); renderGlossary('');
+renderHdr(); renderBadges(); renderChapList(); openChapter(0); initQuizTopics(); fcStart(); renderGlossary('');
 </script>
 </body>
 </html>
